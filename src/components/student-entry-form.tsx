@@ -57,6 +57,8 @@ export function StudentEntryForm() {
     defaultValues: {
       name: '',
       studentId: '',
+      program: undefined,
+      yearLevel: undefined,
       reason: '',
     },
   });
@@ -70,19 +72,21 @@ export function StudentEntryForm() {
         description: state.message,
       });
       reset();
-    } else if (state.message && state.errors) {
+    } else if (state.message) {
        toast({
         variant: "destructive",
         title: "Uh oh! Something went wrong.",
         description: state.message,
       });
-      Object.keys(state.errors).forEach((key) => {
-        const field = key as FieldPath<z.infer<typeof VisitSchema>>;
-        const message = state.errors?.[field as keyof State['errors']]?.join(' ');
-        if (message) {
-          setError(field, { type: 'server', message });
-        }
-      });
+       if (state.errors) {
+        Object.keys(state.errors).forEach((key) => {
+            const field = key as FieldPath<z.infer<typeof VisitSchema>>;
+            const message = state.errors?.[field as keyof State['errors']]?.join(' ');
+            if (message) {
+            setError(field, { type: 'server', message });
+            }
+        });
+       }
     }
   }, [state, toast, reset, setError]);
 
@@ -123,7 +127,7 @@ export function StudentEntryForm() {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Program</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <Select onValueChange={field.onChange} value={field.value}>
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue placeholder="Select your program" />
@@ -133,6 +137,7 @@ export function StudentEntryForm() {
                     {programs.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
                   </SelectContent>
                 </Select>
+                <input type="hidden" name={field.name} value={field.value || ''} />
                 <FormMessage />
               </FormItem>
             )}
@@ -143,7 +148,7 @@ export function StudentEntryForm() {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Year Level</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <Select onValueChange={field.onChange} value={field.value}>
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue placeholder="Select your year level" />
@@ -153,6 +158,7 @@ export function StudentEntryForm() {
                      {yearLevels.map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}
                   </SelectContent>
                 </Select>
+                <input type="hidden" name={field.name} value={field.value || ''} />
                 <FormMessage />
               </FormItem>
             )}
