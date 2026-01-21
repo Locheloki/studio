@@ -1,12 +1,11 @@
 'use client';
 
-import { useEffect, useActionState } from 'react';
-import { useFormStatus } from 'react-dom';
-import { useForm, type FieldPath } from 'react-hook-form';
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { submitClinicVisit, type State } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
+import { addClinicVisit } from '@/lib/data';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -28,20 +27,33 @@ import {
 } from '@/components/ui/form';
 import { programs, yearLevels } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
+import {
+  useFirestore,
+  useAuth,
+  useUser,
+} from '@/firebase';
+import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 
 const VisitSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters."),
-  studentId: z.string().min(5, "Student ID must be at least 5 characters."),
-  program: z.enum(programs, { errorMap: () => ({ message: "Please select a program."}) }),
-  yearLevel: z.enum(yearLevels, { errorMap: () => ({ message: "Please select a year level."}) }),
-  reason: z.string().min(10, "Please provide a detailed reason for your visit (min. 10 characters)."),
+  name: z.string().min(2, 'Name must be at least 2 characters.'),
+  studentId: z.string().min(5, 'Student ID must be at least 5 characters.'),
+  program: z.enum(programs, {
+    errorMap: () => ({ message: 'Please select a program.' }),
+  }),
+  yearLevel: z.enum(yearLevels, {
+    errorMap: () => ({ message: 'Please select a year level.' }),
+  }),
+  reason: z
+    .string()
+    .min(10, 'Please provide a detailed reason for your visit (min. 10 characters).'),
 });
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
+type VisitFormData = z.infer<typeof VisitSchema>;
+
+function SubmitButton({ isSubmitting }: { isSubmitting: boolean }) {
   return (
-    <Button type="submit" disabled={pending} className="w-full">
-      {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+    <Button type="submit" disabled={isSubmitting} className="w-full">
+      {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
       Submit Visit
     </Button>
   );
@@ -49,10 +61,17 @@ function SubmitButton() {
 
 export function StudentEntryForm() {
   const { toast } = useToast();
-  const initialState: State = { message: null, errors: {}, success: false };
-  const [state, dispatch] = useActionState(submitClinicVisit, initialState);
+  const firestore = useFirestore();
+  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
 
-  const form = useForm<z.infer<typeof VisitSchema>>({
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      initiateAnonymousSignIn(auth);
+    }
+  }, [auth, user, isUserLoading]);
+
+  const form = useForm<VisitFormData>({
     resolver: zodResolver(VisitSchema),
     defaultValues: {
       name: '',
@@ -62,38 +81,42 @@ export function StudentEntryForm() {
       reason: '',
     },
   });
-  
-  const { reset, setError } = form;
 
-  useEffect(() => {
-    if (state.success) {
+  const {
+    handleSubmit,
+    reset,
+    formState: { isSubmitting },
+  } = form;
+
+  const onSubmit = async (data: VisitFormData) => {
+    if (!firestore) {
+        toast({
+        variant: 'destructive',
+        title: 'Uh oh! Something went wrong.',
+        description: 'Database not available. Please try again later.',
+      });
+      return;
+    }
+    try {
+      await addClinicVisit(firestore, data);
       toast({
-        title: "Success!",
-        description: state.message,
+        title: 'Success!',
+        description: 'Your clinic visit has been successfully logged.',
       });
       reset();
-    } else if (state.message) {
-       toast({
-        variant: "destructive",
-        title: "Uh oh! Something went wrong.",
-        description: state.message,
+    } catch (error) {
+      console.error(error);
+      toast({
+        variant: 'destructive',
+        title: 'Uh oh! Something went wrong.',
+        description: 'Failed to log your visit. Please try again.',
       });
-       if (state.errors) {
-        Object.keys(state.errors).forEach((key) => {
-            const field = key as FieldPath<z.infer<typeof VisitSchema>>;
-            const message = state.errors?.[field as keyof State['errors']]?.join(' ');
-            if (message) {
-            setError(field, { type: 'server', message });
-            }
-        });
-       }
     }
-  }, [state, toast, reset, setError]);
-
+  };
 
   return (
     <Form {...form}>
-      <form action={dispatch} className="space-y-6">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         <FormField
           control={form.control}
           name="name"
@@ -127,17 +150,24 @@ export function StudentEntryForm() {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Program</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value}>
+                <Select
+                  onValueChange={field.onChange}
+                  value={field.value}
+                  disabled={isSubmitting}
+                >
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue placeholder="Select your program" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {programs.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
+                    {programs.map((p) => (
+                      <SelectItem key={p} value={p}>
+                        {p}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
-                <input type="hidden" name={field.name} value={field.value || ''} />
                 <FormMessage />
               </FormItem>
             )}
@@ -148,17 +178,24 @@ export function StudentEntryForm() {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Year Level</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value}>
+                <Select
+                  onValueChange={field.onChange}
+                  value={field.value}
+                  disabled={isSubmitting}
+                >
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue placeholder="Select your year level" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                     {yearLevels.map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}
+                    {yearLevels.map((y) => (
+                      <SelectItem key={y} value={y}>
+                        {y}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
-                <input type="hidden" name={field.name} value={field.value || ''} />
                 <FormMessage />
               </FormItem>
             )}
@@ -174,6 +211,7 @@ export function StudentEntryForm() {
                 <Textarea
                   placeholder="Describe your symptoms or reason for visit..."
                   className="resize-none"
+                  disabled={isSubmitting}
                   {...field}
                 />
               </FormControl>
@@ -181,7 +219,7 @@ export function StudentEntryForm() {
             </FormItem>
           )}
         />
-        <SubmitButton />
+        <SubmitButton isSubmitting={isSubmitting} />
       </form>
     </Form>
   );
