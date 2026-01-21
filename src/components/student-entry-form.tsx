@@ -153,7 +153,6 @@ export function StudentEntryForm() {
                 <Select
                   onValueChange={field.onChange}
                   value={field.value}
-                  disabled={isSubmitting}
                 >
                   <FormControl>
                     <SelectTrigger>
@@ -181,7 +180,6 @@ export function StudentEntryForm() {
                 <Select
                   onValueChange={field.onChange}
                   value={field.value}
-                  disabled={isSubmitting}
                 >
                   <FormControl>
                     <SelectTrigger>
