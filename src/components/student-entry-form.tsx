@@ -2,7 +2,7 @@
 
 import { useEffect, useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
-import { useForm } from 'react-hook-form';
+import { useForm, type FieldPath } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { submitClinicVisit, type State } from '@/app/actions';
@@ -59,31 +59,32 @@ export function StudentEntryForm() {
       studentId: '',
       reason: '',
     },
-    // Sync server-side errors with the form
-    errors: state.errors ? {
-      name: { type: 'server', message: state.errors.name?.join(' ') },
-      studentId: { type: 'server', message: state.errors.studentId?.join(' ') },
-      program: { type: 'server', message: state.errors.program?.join(' ') },
-      yearLevel: { type: 'server', message: state.errors.yearLevel?.join(' ') },
-      reason: { type: 'server', message: state.errors.reason?.join(' ') },
-    } : {},
   });
   
+  const { reset, setError } = form;
+
   useEffect(() => {
     if (state.success) {
       toast({
         title: "Success!",
         description: state.message,
       });
-      form.reset();
+      reset();
     } else if (state.message && state.errors) {
        toast({
         variant: "destructive",
         title: "Uh oh! Something went wrong.",
         description: state.message,
       });
+      Object.keys(state.errors).forEach((key) => {
+        const field = key as FieldPath<z.infer<typeof VisitSchema>>;
+        const message = state.errors?.[field as keyof State['errors']]?.join(' ');
+        if (message) {
+          setError(field, { type: 'server', message });
+        }
+      });
     }
-  }, [state, toast, form]);
+  }, [state, toast, reset, setError]);
 
 
   return (
