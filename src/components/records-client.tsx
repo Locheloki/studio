@@ -51,7 +51,7 @@ export function RecordsClient({ students }: RecordsClientProps) {
 
   const handleFilterChange = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams);
-    if (value) {
+    if (value && value !== 'all') {
       params.set(key, value);
     } else {
       params.delete(key);
@@ -169,12 +169,12 @@ function FilterSelect({
   items: readonly string[];
 }) {
   return (
-    <Select value={value} onValueChange={onValueChange}>
+    <Select value={value || 'all'} onValueChange={onValueChange}>
       <SelectTrigger>
         <SelectValue placeholder={`Filter by ${placeholder}`} />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="">All {placeholder}s</SelectItem>
+        <SelectItem value="all">All {placeholder}s</SelectItem>
         {items.map((item) => (
           <SelectItem key={item} value={item}>
             {item}
