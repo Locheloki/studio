@@ -1,0 +1,93 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict user-ownership security model.
+ * All data is scoped to a specific user, and an authenticated user can only
+ * access data that exists within their own document tree. This ensures that a
+ * student's personal information and clinic visit history are completely private
+ * and inaccessible to any other user.
+ *
+ * Data Structure: The data is organized hierarchically under the top-level
+ * 'users' collection. Each user's data, including their profile information
+ * (`Student`) and their clinic visit records (`ClinicVisit`), is stored under a
+ * document whose ID matches their authentication UID (`/users/{userId}`).
+ *
+ * Key Security Decisions:
+ * - User Data Privacy: A user can only read, create, update, or delete data
+ *   within their own path (`/users/{their_uid}/...`).
+ * - No User Enumeration: Listing the entire top-level `/users` collection is
+ *   explicitly forbidden to prevent malicious actors from discovering all
+ *   user IDs in the system.
+ * - Relational Integrity: On creation, we enforce that the `id` field in a
+ *   user's document and the `studentId` in a clinic visit record must match
+ *   the user's UID from the path. This ensures data consistency. These IDs are
+ *   also immutable, preventing them from being changed after creation.
+ *
+ * Denormalization for Authorization: The hierarchical structure (`/users/{userId}`)
+ * inherently provides the necessary context for authorization. The user's UID in
+ * the document path is used for all security checks, eliminating the need for
+ * slow, costly `get()` calls to other documents to verify ownership.
+ *
+ * Structural Segregation: Clinic visits are stored in a dedicated subcollection
+ * (`clinic_visits`) under the user's main document. This clearly separates
+ * distinct types of data and allows for granular, performant security rules and
+ * queries.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for reusable logic
+    
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently signed-in user's UID matches the provided userId.
+     * This is the foundation of the user-ownership model.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Ensures an operation is performed by the owner on an existing document.
+     * Critical for preventing modification of non-existent data.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description Rules for a user's root document, containing their student profile.
+     * @path /users/{userId}
+     * @allow (create) An authenticated user creates their own profile document.
+     * @deny (get) An authenticated user tries to read another user's profile.
+     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Rules for clinic visit records associated with a specific student.
+       * @path /users/{userId}/clinic_visits/{visitId}
+       * @allow (create) An authenticated user creates a clinic visit record for themselves.
+       * @deny (list) An authenticated user tries to list another user's clinic visits.
+       * @principle Enforces document ownership for all operations based on the parent user document.
+       */
+      match /clinic_visits/{visitId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.studentId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.studentId == resource.data.studentId;
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+  }
+}

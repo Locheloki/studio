@@ -1,0 +1,136 @@
+{
+  "entities": {
+    "Student": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Student",
+      "type": "object",
+      "description": "Represents a student's information.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Student entity."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "The student's ID number."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The student's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The student's last name."
+        },
+        "program": {
+          "type": "string",
+          "description": "The student's academic program."
+        },
+        "yearLevel": {
+          "type": "number",
+          "description": "The student's year level."
+        },
+        "gender": {
+          "type": "string",
+          "description": "The student's gender."
+        },
+        "academicYear": {
+          "type": "string",
+          "description": "The academic year the student is in."
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "firstName",
+        "lastName",
+        "program",
+        "yearLevel",
+        "gender",
+        "academicYear"
+      ]
+    },
+    "ClinicVisit": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ClinicVisit",
+      "type": "object",
+      "description": "Represents a student's visit to the clinic.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ClinicVisit entity."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to Student. (Relationship: Student 1:N ClinicVisit)"
+        },
+        "visitDate": {
+          "type": "string",
+          "description": "The date of the clinic visit.",
+          "format": "date-time"
+        },
+        "reasonForVisit": {
+          "type": "string",
+          "description": "The reason the student visited the clinic."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional notes about the visit."
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "visitDate",
+        "reasonForVisit"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "Student",
+          "schema": {
+            "$ref": "#/backend/entities/Student"
+          },
+          "description": "Stores student information. Path-based ownership: only the clinic staff can manage student information.  This is the root document for student-related data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the student (User's UID)."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/clinic_visits/{visitId}",
+        "definition": {
+          "entityName": "ClinicVisit",
+          "schema": {
+            "$ref": "#/backend/entities/ClinicVisit"
+          },
+          "description": "Stores clinic visit records for a specific student. Path-based ownership: only clinic staff can create, read, update, or delete visits for a given student.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the student (User's UID)."
+            },
+            {
+              "name": "visitId",
+              "description": "The unique identifier for the clinic visit."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The data structure is designed to provide a secure and scalable solution for the ClinicFind application, focusing on authorization independence and clear access control. It leverages path-based ownership for student data and their associated clinic visits, ensuring that security rules can be easily defined and maintained without relying on complex `get()` operations.  The structure also supports the required QAPs through segregation. Specifically, it stores student and clinic visit data under the `/users/{userId}` collection, ensuring easy retrieval of student medical history and supporting the generation of daily clinic logs. This approach ensures that list operations are secure, as only the authenticated user (clinic staff) can access the data.  \n\nTo achieve authorization independence (Strategy A), no denormalization is needed in this case since the structure uses hierarchical paths for user-owned data, with the user's ID directly in the path (`/users/{userId}`). No `get()` operations are required to validate access since the path itself establishes ownership.\n\nThe structure employs structural segregation (Strategy B) by storing student information and clinic visits separately under the user's document. This keeps the security posture consistent within each collection, simplifying rules and improving maintainability. Access Modeling (Strategy C) uses path-based ownership for private data (`/users/{userId}/clinic_visits/{visitId}`), which aligns with best practices for user-owned data. Data Clarity and Predictability (Strategy D) is maintained through explicit naming conventions and a clear hierarchy."
+  }
+}
