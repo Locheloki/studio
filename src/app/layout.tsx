@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
-  title: 'ClinicFind',
+  title: 'CPR | Health Hub',
   description: 'A modern clinic visit logging system for University of Dagupan.',
 };
 

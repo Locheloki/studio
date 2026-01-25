@@ -13,7 +13,7 @@ export function Header() {
       <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
         <Link href="/" className="flex items-center gap-2 font-headline text-xl font-bold text-primary">
           <Stethoscope className="h-6 w-6" />
-          <span>ClinicFind</span>
+          <span>CPR | Health Hub</span>
         </Link>
         {pathname.startsWith('/dashboard') ? (
            <Button asChild variant="outline">
