@@ -29,9 +29,26 @@
         "avatarUrl": {
           "type": "string",
           "description": "URL for the student's avatar image."
+        },
+        "contactNumber": {
+          "type": "string",
+          "description": "The student's contact number."
+        },
+        "emergencyContactName": {
+          "type": "string",
+          "description": "Name of the person to contact in an emergency."
+        },
+        "emergencyContactNumber": {
+          "type": "string",
+          "description": "Contact number of the emergency contact person."
         }
       },
-      "required": ["studentId", "name", "program", "yearLevel"]
+      "required": [
+        "studentId",
+        "name",
+        "program",
+        "yearLevel"
+      ]
     },
     "ClinicVisit": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -75,7 +92,10 @@
     }
   },
   "auth": {
-    "providers": ["password", "anonymous"]
+    "providers": [
+      "password",
+      "anonymous"
+    ]
   },
   "firestore": {
     "structure": [

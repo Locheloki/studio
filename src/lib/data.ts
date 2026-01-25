@@ -8,6 +8,7 @@ import {
   Firestore,
   doc,
   writeBatch,
+  updateDoc,
 } from 'firebase/firestore';
 import type { ClinicVisit, Student, Program, YearLevel, Gender } from './types';
 import { format } from 'date-fns';
@@ -37,11 +38,22 @@ export async function addClinicVisit(
       yearLevel: visitData.yearLevel,
       gender: visitData.gender,
       avatarUrl: '',
+      contactNumber: '',
+      emergencyContactName: '',
+      emergencyContactNumber: '',
     };
     const newStudentRef = await addDoc(studentsRef, newStudent);
     studentDocId = newStudentRef.id;
   } else {
-    studentDocId = querySnapshot.docs[0].id;
+    const studentDoc = querySnapshot.docs[0];
+    studentDocId = studentDoc.id;
+    // Update student's core info from the form, but leave contact details untouched
+    await updateDoc(studentDoc.ref, {
+      name: visitData.name,
+      program: visitData.program,
+      yearLevel: visitData.yearLevel,
+      gender: visitData.gender,
+    });
   }
 
   const newVisit: Omit<ClinicVisit, 'id'> = {
@@ -56,6 +68,10 @@ export async function addClinicVisit(
   await addDoc(collection(db, 'clinicVisits'), newVisit);
 }
 
+export async function updateStudentDetails(db: Firestore, studentId: string, data: Partial<Student>) {
+    const studentRef = doc(db, 'students', studentId);
+    await updateDoc(studentRef, data);
+}
 
 export async function deleteStudentAndVisits(db: Firestore, studentId: string) {
     const studentRef = doc(db, 'students', studentId);

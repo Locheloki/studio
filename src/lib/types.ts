@@ -6,6 +6,9 @@ export type Student = {
   yearLevel: YearLevel;
   gender: Gender | 'Unknown';
   avatarUrl: string;
+  contactNumber?: string;
+  emergencyContactName?: string;
+  emergencyContactNumber?: string;
 };
 
 export type ClinicVisit = {
