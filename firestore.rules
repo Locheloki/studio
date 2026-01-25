@@ -7,15 +7,15 @@ service cloud.firestore {
     }
 
     match /students/{studentDocId} {
-      // Allow users to read the list of students and individual students,
-      // and allow them to perform all write operations.
-      allow read, write: if isSignedIn();
+      // WARNING: This rule is insecure and for debugging only.
+      // It allows any client to read and write, bypassing authentication checks.
+      allow read, write: if true;
     }
 
     match /clinicVisits/{visitId} {
-      // Allow users to read the list of visits and individual visits,
-      // and allow them to perform all write operations.
-      allow read, write: if isSignedIn();
+      // WARNING: This rule is insecure and for debugging only.
+      // It allows any client to read and write, bypassing authentication checks.
+      allow read, write: if true;
     }
   }
 }
