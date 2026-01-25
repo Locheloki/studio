@@ -6,10 +6,6 @@
       "type": "object",
       "description": "Represents a student's information.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Student entity (Firestore Document ID)."
-        },
         "studentId": {
           "type": "string",
           "description": "The student's ID number."
@@ -30,16 +26,12 @@
           "type": "string",
           "description": "The student's gender."
         },
-        "academicYear": {
-          "type": "string",
-          "description": "The academic year the student is in."
-        },
         "avatarUrl": {
           "type": "string",
           "description": "URL for the student's avatar image."
         }
       },
-      "required": ["id", "studentId", "name", "program", "yearLevel"]
+      "required": ["studentId", "name", "program", "yearLevel"]
     },
     "ClinicVisit": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -47,10 +39,6 @@
       "type": "object",
       "description": "Represents a student's visit to the clinic.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the ClinicVisit entity (Firestore Document ID)."
-        },
         "studentDocId": {
           "type": "string",
           "description": "Reference to the student document in the 'students' collection."
@@ -78,7 +66,6 @@
         }
       },
       "required": [
-        "id",
         "studentDocId",
         "studentId",
         "studentName",
