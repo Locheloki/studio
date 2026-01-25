@@ -252,8 +252,8 @@ export default function StudentDetailsPage() {
                      <Table>
                         <TableHeader>
                             <TableRow>
-                            <TableHead>Date</TableHead>
-                            <TableHead>Reason for Visit</TableHead>
+                            <TableHead className="font-bold">Date</TableHead>
+                            <TableHead className="font-bold">Reason for Visit</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
