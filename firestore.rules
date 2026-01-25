@@ -6,12 +6,25 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // Rules for individual documents
     match /students/{studentDocId} {
-      allow read, write: if isSignedIn();
+      // Allow reading a single document, and all write operations (create, update, delete)
+      allow get, write: if isSignedIn();
     }
 
     match /clinicVisits/{visitId} {
-      allow read, write: if isSignedIn();
+      // Allow reading a single document, and all write operations
+      allow get, write: if isSignedIn();
+    }
+
+    // Rules for collections
+    // These are needed to allow queries that read multiple documents (e.g., on the dashboard)
+    match /students {
+      allow list: if isSignedIn();
+    }
+
+    match /clinicVisits {
+      allow list: if isSignedIn();
     }
   }
 }
