@@ -69,7 +69,8 @@ export default function LoginPage() {
     }
 
     // HARDCODED credentials as requested.
-    const email = 'admin@example.com';
+    // Using a new email to "reset" the admin user, in case the old one is in a bad state.
+    const email = 'cpr-admin@example.com';
     const password = 'admin';
 
     // Form input is now ignored.
@@ -93,7 +94,7 @@ export default function LoginPage() {
             variant: 'destructive',
             title: 'Login Failed',
             description:
-              'The admin account exists but the password is not "admin".',
+              'The admin account exists but the password is not "admin". Please contact support.',
           });
         }
       } else {
