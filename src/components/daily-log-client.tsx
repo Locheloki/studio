@@ -1,19 +1,13 @@
 'use client';
 
-import { useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { format } from 'date-fns';
-import { Calendar as CalendarIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import FullCalendar from '@fullcalendar/react';
+import dayGridPlugin from '@fullcalendar/daygrid';
+import interactionPlugin from '@fullcalendar/interaction';
+import { type DateClickArg } from '@fullcalendar/core';
 
 import type { ClinicVisit } from '@/lib/types';
-import { Button } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Table,
@@ -32,54 +26,40 @@ interface DailyLogClientProps {
 export function DailyLogClient({ visits, selectedDate }: DailyLogClientProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const [isCalendarOpen, setCalendarOpen] = useState(false);
 
-  const handleDateSelect = (date: Date | undefined) => {
-    if (date) {
-      const dateString = format(date, 'yyyy-MM-dd');
-      router.push(`${pathname}?date=${dateString}`);
-      setCalendarOpen(false); // Close popover on select
-    }
+  const handleDateClick = (arg: DateClickArg) => {
+    router.push(`${pathname}?date=${arg.dateStr}`);
   };
 
   return (
     <div className="grid md:grid-cols-3 gap-8 items-start">
       <div className="md:col-span-1">
         <Card>
-          <CardHeader>
-            <CardTitle className="font-headline text-lg">Select a Date</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Popover open={isCalendarOpen} onOpenChange={setCalendarOpen}>
-              <PopoverTrigger asChild>
-                <Button
-                  variant={'outline'}
-                  className={cn(
-                    'w-full justify-start text-left font-normal',
-                    !selectedDate && 'text-muted-foreground'
-                  )}
-                >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  {selectedDate ? (
-                    format(new Date(selectedDate), 'PPP')
-                  ) : (
-                    <span>Pick a date</span>
-                  )}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0">
-                <Calendar
-                  mode="single"
-                  selected={new Date(selectedDate)}
-                  onSelect={handleDateSelect}
-                  disabled={(date) =>
-                    date > new Date() || date < new Date('1900-01-01')
-                  }
-                  initialFocus
-                />
-              </PopoverContent>
-            </Popover>
-          </CardContent>
+            <CardContent className="p-4">
+                 <FullCalendar
+                    plugins={[dayGridPlugin, interactionPlugin]}
+                    initialView="dayGridMonth"
+                    dateClick={handleDateClick}
+                    initialDate={selectedDate}
+                    height="auto"
+                    headerToolbar={{
+                        left: 'prev',
+                        center: 'title',
+                        right: 'next'
+                    }}
+                    dayCellClassNames={(arg) => {
+                        if (arg.dateStr === selectedDate) {
+                            return ['bg-secondary', 'rounded-md'];
+                        }
+                        return []
+                    }}
+                    buttonText={{
+                        today: 'Today'
+                    }}
+                    dayHeaderClassNames="text-sm font-medium text-muted-foreground"
+                    viewClassNames="text-sm"
+                 />
+            </CardContent>
         </Card>
       </div>
       <div className="md:col-span-2">

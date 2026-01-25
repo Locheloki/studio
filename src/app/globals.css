@@ -41,6 +41,15 @@ body {
     --sidebar-accent-foreground: 0 0% 98%;
     --sidebar-border: 207 100% 25%;
     --sidebar-ring: 208 48% 89%;
+
+    /* FullCalendar Custom Properties */
+    --fc-border-color: hsl(var(--border));
+    --fc-today-bg-color: hsl(var(--accent) / 0.5);
+    --fc-daygrid-event-dot-width: 8px;
+    --fc-list-event-dot-width: 8px;
+    --fc-event-border-color: hsl(var(--primary));
+    --fc-event-bg-color: hsl(var(--primary));
+    --fc-event-text-color: hsl(var(--primary-foreground));
   }
   .dark {
     --background: 207 100% 15%;
@@ -75,6 +84,15 @@ body {
     --sidebar-accent-foreground: 0 0% 98%;
     --sidebar-border: 207 100% 25%;
     --sidebar-ring: 208 48% 89%;
+
+    /* FullCalendar Custom Properties */
+    --fc-border-color: hsl(var(--border));
+    --fc-today-bg-color: hsl(var(--accent) / 0.5);
+    --fc-daygrid-event-dot-width: 8px;
+    --fc-list-event-dot-width: 8px;
+    --fc-event-border-color: hsl(var(--primary));
+    --fc-event-bg-color: hsl(var(--primary));
+    --fc-event-text-color: hsl(var(--primary-foreground));
   }
 }
 
@@ -84,5 +102,20 @@ body {
   }
   body {
     @apply bg-background text-foreground;
+  }
+  .fc-button {
+    @apply bg-secondary text-secondary-foreground hover:bg-secondary/80 inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 h-9 px-3;
+  }
+  .fc-button:disabled {
+      @apply opacity-50;
+  }
+  .fc-toolbar-title {
+      @apply font-headline text-lg;
+  }
+  .fc .fc-toolbar.fc-header-toolbar {
+    @apply flex-col gap-4 sm:flex-row mb-4;
+  }
+  .fc .fc-daygrid-day-number {
+      @apply p-2;
   }
 }
