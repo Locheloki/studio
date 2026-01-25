@@ -1,12 +1,15 @@
 'use client';
 
+import { useState, useTransition } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useDebouncedCallback } from 'use-debounce';
 import Link from 'next/link';
-import Image from 'next/image';
 
 import type { Student } from '@/lib/types';
 import { genders, programs, yearLevels } from '@/lib/types';
+import { deleteStudentAndVisits } from '@/lib/data';
+import { useFirestore } from '@/firebase';
+import { useToast } from '@/hooks/use-toast';
 
 import { Input } from '@/components/ui/input';
 import {
@@ -26,9 +29,20 @@ import {
 } from '@/components/ui/table';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { X, Search } from 'lucide-react';
+import { X, Search, Loader2 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from './ui/badge';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+
 
 interface RecordsClientProps {
   students: Student[];
@@ -38,6 +52,11 @@ export function RecordsClient({ students }: RecordsClientProps) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const { replace } = useRouter();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+
+  const [studentToDelete, setStudentToDelete] = useState<Student | null>(null);
+  const [isPending, startTransition] = useTransition();
 
   const handleSearch = useDebouncedCallback((term: string) => {
     const params = new URLSearchParams(searchParams);
@@ -63,6 +82,28 @@ export function RecordsClient({ students }: RecordsClientProps) {
     replace(pathname);
   };
 
+  const handleDelete = () => {
+    if (!studentToDelete || !firestore) return;
+
+    startTransition(async () => {
+      try {
+        await deleteStudentAndVisits(firestore, studentToDelete.id);
+        toast({
+          title: 'Success',
+          description: `Record for ${studentToDelete.name} has been deleted.`,
+        });
+        setStudentToDelete(null); // Close dialog on success
+      } catch (error) {
+        console.error(error);
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'Failed to delete student record.',
+        });
+      }
+    });
+  };
+
   const hasFilters = searchParams.size > 0;
 
   return (
@@ -82,19 +123,19 @@ export function RecordsClient({ students }: RecordsClientProps) {
 
             <FilterSelect
               placeholder="Program"
-              value={searchParams.get('program') || ''}
+              value={searchParams.get('program') || 'all'}
               onValueChange={(value) => handleFilterChange('program', value)}
               items={programs}
             />
             <FilterSelect
               placeholder="Year Level"
-              value={searchParams.get('yearLevel') || ''}
+              value={searchParams.get('yearLevel') || 'all'}
               onValueChange={(value) => handleFilterChange('yearLevel', value)}
               items={yearLevels}
             />
             <FilterSelect
               placeholder="Gender"
-              value={searchParams.get('gender') || ''}
+              value={searchParams.get('gender') || 'all'}
               onValueChange={(value) => handleFilterChange('gender', value)}
               items={genders}
             />
@@ -137,9 +178,14 @@ export function RecordsClient({ students }: RecordsClientProps) {
                   <TableCell className="hidden lg:table-cell">{student.yearLevel}</TableCell>
                   <TableCell className="hidden md:table-cell">{student.gender}</TableCell>
                   <TableCell className="text-right">
-                    <Button asChild variant="outline" size="sm">
-                      <Link href={`/dashboard/records/${student.id}`}>View</Link>
-                    </Button>
+                     <div className="flex gap-2 justify-end">
+                        <Button asChild variant="outline" size="sm">
+                            <Link href={`/dashboard/records/${student.id}`}>View</Link>
+                        </Button>
+                        <Button variant="destructive" size="sm" onClick={() => setStudentToDelete(student)} disabled={isPending}>
+                            Delete
+                        </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))
@@ -153,6 +199,26 @@ export function RecordsClient({ students }: RecordsClientProps) {
           </TableBody>
         </Table>
       </Card>
+
+      <AlertDialog open={!!studentToDelete} onOpenChange={(open) => !open && setStudentToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete the record for <span className="font-semibold">{studentToDelete?.name}</span> and all of their associated clinic visits. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setStudentToDelete(null)} disabled={isPending}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete} disabled={isPending} className="bg-destructive hover:bg-destructive/90">
+              {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
@@ -169,7 +235,7 @@ function FilterSelect({
   items: readonly string[];
 }) {
   return (
-    <Select value={value || 'all'} onValueChange={onValueChange}>
+    <Select value={value} onValueChange={onValueChange}>
       <SelectTrigger>
         <SelectValue placeholder={`Filter by ${placeholder}`} />
       </SelectTrigger>

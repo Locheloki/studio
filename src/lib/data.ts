@@ -6,8 +6,10 @@ import {
   where,
   getDocs,
   Firestore,
+  doc,
+  writeBatch,
 } from 'firebase/firestore';
-import type { ClinicVisit, Student, Program, YearLevel } from './types';
+import type { ClinicVisit, Student, Program, YearLevel, Gender } from './types';
 import { format } from 'date-fns';
 
 export async function addClinicVisit(
@@ -17,6 +19,7 @@ export async function addClinicVisit(
     studentId: string;
     program: Program;
     yearLevel: YearLevel;
+    gender: Gender;
     reason: string;
   }
 ) {
@@ -32,7 +35,7 @@ export async function addClinicVisit(
       name: visitData.name,
       program: visitData.program,
       yearLevel: visitData.yearLevel,
-      gender: 'Unknown',
+      gender: visitData.gender,
       avatarUrl: '',
     };
     const newStudentRef = await addDoc(studentsRef, newStudent);
@@ -51,4 +54,21 @@ export async function addClinicVisit(
   };
 
   await addDoc(collection(db, 'clinicVisits'), newVisit);
+}
+
+
+export async function deleteStudentAndVisits(db: Firestore, studentId: string) {
+    const studentRef = doc(db, 'students', studentId);
+    const visitsQuery = query(collection(db, 'clinicVisits'), where('studentDocId', '==', studentId));
+
+    const batch = writeBatch(db);
+
+    const visitsSnapshot = await getDocs(visitsQuery);
+    visitsSnapshot.forEach(doc => {
+        batch.delete(doc.ref);
+    });
+
+    batch.delete(studentRef);
+
+    await batch.commit();
 }

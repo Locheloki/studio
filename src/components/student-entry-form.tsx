@@ -25,7 +25,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { programs, yearLevels } from '@/lib/types';
+import { programs, yearLevels, genders } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
 import {
   useFirestore,
@@ -42,6 +42,9 @@ const VisitSchema = z.object({
   }),
   yearLevel: z.enum(yearLevels, {
     errorMap: () => ({ message: 'Please select a year level.' }),
+  }),
+  gender: z.enum(genders, {
+    errorMap: () => ({ message: 'Please select a gender.' }),
   }),
   reason: z
     .string()
@@ -78,6 +81,7 @@ export function StudentEntryForm() {
       studentId: '',
       program: undefined,
       yearLevel: undefined,
+      gender: undefined,
       reason: '',
     },
   });
@@ -130,19 +134,45 @@ export function StudentEntryForm() {
             </FormItem>
           )}
         />
-        <FormField
-          control={form.control}
-          name="studentId"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Student ID</FormLabel>
-              <FormControl>
-                <Input placeholder="e.g., 2023-0001" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <FormField
+              control={form.control}
+              name="studentId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Student ID</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., 2023-0001" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+            control={form.control}
+            name="gender"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Gender</FormLabel>
+                <Select onValueChange={field.onChange} value={field.value}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select your gender" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {genders.map((g) => (
+                      <SelectItem key={g} value={g}>
+                        {g}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <FormField
             control={form.control}
