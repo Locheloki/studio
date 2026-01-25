@@ -31,7 +31,7 @@ export async function addClinicVisit(
   let studentDocId: string;
 
   if (querySnapshot.empty) {
-    const newStudent: Omit<Student, 'id'> = {
+    const newStudent: Student = {
       studentId: visitData.studentId,
       name: visitData.name,
       program: visitData.program,

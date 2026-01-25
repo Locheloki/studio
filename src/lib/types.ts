@@ -1,5 +1,4 @@
 export type Student = {
-  id: string;
   studentId: string;
   name: string;
   program: Program;

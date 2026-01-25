@@ -45,7 +45,7 @@ import {
 
 
 interface RecordsClientProps {
-  students: Student[];
+  students: (Student & { id: string })[];
 }
 
 export function RecordsClient({ students }: RecordsClientProps) {
@@ -55,7 +55,7 @@ export function RecordsClient({ students }: RecordsClientProps) {
   const firestore = useFirestore();
   const { toast } = useToast();
 
-  const [studentToDelete, setStudentToDelete] = useState<Student | null>(null);
+  const [studentToDelete, setStudentToDelete] = useState<(Student & { id: string }) | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const handleSearch = useDebouncedCallback((term: string) => {
