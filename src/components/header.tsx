@@ -1,22 +1,12 @@
 "use client";
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Stethoscope, LogOut } from 'lucide-react';
-import { useAuth, useUser } from '@/firebase';
-import { signOut } from 'firebase/auth';
+import { Stethoscope } from 'lucide-react';
 
 export function Header() {
   const pathname = usePathname();
-  const router = useRouter();
-  const auth = useAuth();
-  const { user } = useUser();
-
-  const handleLogout = async () => {
-    await signOut(auth);
-    router.push('/login');
-  };
 
   return (
     <header className="bg-background/80 backdrop-blur-sm border-b sticky top-0 z-40">
@@ -26,22 +16,14 @@ export function Header() {
           <span>CPR | Health Hub</span>
         </Link>
         
-        {user && !user.isAnonymous ? (
-           <div className="flex items-center gap-4">
-              <Button asChild variant="outline">
-                <Link href="/">Student Form</Link>
-              </Button>
-              <Button variant="ghost" onClick={handleLogout} title="Logout">
-                <LogOut className="h-5 w-5" />
-                <span className="sr-only">Logout</span>
-              </Button>
-            </div>
-        ) : (
-          pathname !== '/login' && (
-            <Button asChild>
-              <Link href="/login">Staff Login</Link>
+        {pathname.startsWith('/dashboard') ? (
+            <Button asChild variant="outline">
+              <Link href="/">Student Form</Link>
             </Button>
-          )
+        ) : (
+          <Button asChild>
+            <Link href="/dashboard">Staff Dashboard</Link>
+          </Button>
         )}
       </div>
     </header>
