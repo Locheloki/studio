@@ -24,44 +24,46 @@ export default function DashboardLayout({
   const pathname = usePathname();
 
   return (
-    <div className="relative min-h-[calc(100vh-4rem)]">
-      <main className="pb-16">{children}</main>
+    <div className="relative min-h-screen">
+      <main className="pb-24">{children}</main>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-40 border-t bg-primary">
-        <TooltipProvider delayDuration={0}>
-          <div className="mx-auto flex h-16 max-w-md items-center justify-around">
-            {navigation.map((item) => {
-              const isActive =
-                (item.href === '/dashboard' &&
-                  (pathname === '/dashboard' ||
-                    pathname.startsWith('/dashboard/records'))) ||
-                (item.href !== '/dashboard' && pathname.startsWith(item.href));
+      <div className="fixed bottom-4 inset-x-0 z-40 flex justify-center">
+        <nav className="flex items-center justify-center h-16 px-6 bg-primary text-primary-foreground rounded-full shadow-lg border border-primary-foreground/10">
+          <TooltipProvider delayDuration={0}>
+            <div className="flex items-center justify-around gap-8">
+              {navigation.map((item) => {
+                const isActive =
+                  (item.href === '/dashboard' &&
+                    (pathname === '/dashboard' ||
+                      pathname.startsWith('/dashboard/records'))) ||
+                  (item.href !== '/dashboard' && pathname.startsWith(item.href));
 
-              return (
-                <Tooltip key={item.name}>
-                  <TooltipTrigger asChild>
-                    <Link
-                      href={item.href}
-                      className={cn(
-                        'flex h-full w-full items-center justify-center transition-colors',
-                        isActive
-                          ? 'text-primary-foreground'
-                          : 'text-primary-foreground/60 hover:text-primary-foreground'
-                      )}
-                    >
-                      <item.icon className="h-6 w-6" />
-                      <span className="sr-only">{item.name}</span>
-                    </Link>
-                  </TooltipTrigger>
-                  <TooltipContent side="top">
-                    <p>{item.name}</p>
-                  </TooltipContent>
-                </Tooltip>
-              );
-            })}
-          </div>
-        </TooltipProvider>
-      </nav>
+                return (
+                  <Tooltip key={item.name}>
+                    <TooltipTrigger asChild>
+                      <Link
+                        href={item.href}
+                        className={cn(
+                          'flex h-12 w-12 items-center justify-center rounded-full transition-colors',
+                          isActive
+                            ? 'bg-primary-foreground/10 text-primary-foreground'
+                            : 'text-primary-foreground/60 hover:text-primary-foreground'
+                        )}
+                      >
+                        <item.icon className="h-6 w-6" />
+                        <span className="sr-only">{item.name}</span>
+                      </Link>
+                    </TooltipTrigger>
+                    <TooltipContent side="top">
+                      <p>{item.name}</p>
+                    </TooltipContent>
+                  </Tooltip>
+                );
+              })}
+            </div>
+          </TooltipProvider>
+        </nav>
+      </div>
     </div>
   );
 }
