@@ -43,6 +43,7 @@ export async function addClinicVisit(
       program: visitData.program,
       yearLevel: visitData.yearLevel,
       gender: visitData.gender,
+      address: '',
       avatarUrl: '', // Default to no avatar
       contactNumber: '',
       emergencyContactName: '',

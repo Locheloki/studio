@@ -4,6 +4,7 @@ export type Student = {
   program: Program;
   yearLevel: YearLevel;
   gender: Gender | 'Unknown';
+  address?: string;
   avatarUrl: string;
   contactNumber?: string;
   emergencyContactName?: string;

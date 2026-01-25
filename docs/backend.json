@@ -26,6 +26,10 @@
           "type": "string",
           "description": "The student's gender."
         },
+        "address": {
+          "type": "string",
+          "description": "The student's full address."
+        },
         "avatarUrl": {
           "type": "string",
           "description": "URL for the student's avatar image."
