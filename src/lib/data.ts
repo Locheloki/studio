@@ -32,10 +32,11 @@ export async function addClinicVisit(
   let studentDocId: string;
 
   if (querySnapshot.empty) {
-    // Create a new ref with a unique ID first
+    // Create a new ref with a unique ID first to ensure we have an ID.
     const newStudentRef = doc(collection(db, 'students'));
     studentDocId = newStudentRef.id;
 
+    // Create the full student object, including the ID.
     const newStudent: Student = {
       id: studentDocId,
       studentId: visitData.studentId,
@@ -43,17 +44,17 @@ export async function addClinicVisit(
       program: visitData.program,
       yearLevel: visitData.yearLevel,
       gender: visitData.gender,
-      avatarUrl: '',
+      avatarUrl: '', // Default to no avatar
       contactNumber: '',
       emergencyContactName: '',
       emergencyContactNumber: '',
     };
-    // Now set the document with the full student data
+    // Now, set the document with the full student data.
     await setDoc(newStudentRef, newStudent);
   } else {
+    // If the student exists, get their ID and update their info.
     const studentDoc = querySnapshot.docs[0];
     studentDocId = studentDoc.id;
-    // Update student's core info from the form, but leave contact details untouched
     await updateDoc(studentDoc.ref, {
       name: visitData.name,
       program: visitData.program,
@@ -62,32 +63,33 @@ export async function addClinicVisit(
     });
   }
 
+  // Finally, add the new clinic visit record.
   const newVisit: Omit<ClinicVisit, 'id'> = {
     studentDocId: studentDocId,
     studentId: visitData.studentId,
     studentName: visitData.name,
     date: format(new Date(), 'yyyy-MM-dd'),
     reason: visitData.reason,
-    academicYear: '2023-2024',
+    academicYear: '2023-2024', // This can be made dynamic later
   };
 
   await addDoc(collection(db, 'clinicVisits'), newVisit);
 }
 
-export async function updateStudentDetails(db: Firestore, studentId: string, data: Partial<Student>) {
-    const studentRef = doc(db, 'students', studentId);
+export async function updateStudentDetails(db: Firestore, studentDocId: string, data: Partial<Student>) {
+    const studentRef = doc(db, 'students', studentDocId);
     await updateDoc(studentRef, data);
 }
 
-export async function deleteStudentAndVisits(db: Firestore, studentId: string) {
-    const studentRef = doc(db, 'students', studentId);
-    const visitsQuery = query(collection(db, 'clinicVisits'), where('studentDocId', '==', studentId));
+export async function deleteStudentAndVisits(db: Firestore, studentDocId: string) {
+    const studentRef = doc(db, 'students', studentDocId);
+    const visitsQuery = query(collection(db, 'clinicVisits'), where('studentDocId', '==', studentDocId));
 
     const batch = writeBatch(db);
 
     const visitsSnapshot = await getDocs(visitsQuery);
-    visitsSnapshot.forEach(doc => {
-        batch.delete(doc.ref);
+    visitsSnapshot.forEach(visitDoc => {
+        batch.delete(visitDoc.ref);
     });
 
     batch.delete(studentRef);
