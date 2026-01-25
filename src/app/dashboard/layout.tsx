@@ -2,9 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookText, Users, Stethoscope } from 'lucide-react';
+import { BookText, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 
 const navigation = [
   { name: 'Records', href: '/dashboard', icon: Users },
@@ -19,36 +24,44 @@ export default function DashboardLayout({
   const pathname = usePathname();
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)]">
-      <aside className="w-64 flex-shrink-0 bg-primary text-primary-foreground hidden md:flex flex-col">
-        <div className="flex h-16 items-center px-6">
-           <Link href="/dashboard" className="flex items-center gap-2 font-headline text-xl font-bold text-primary-foreground">
-            <Stethoscope className="h-6 w-6" />
-            <span>ClinicFind</span>
-          </Link>
-        </div>
-        <nav className="flex-1 space-y-2 px-4 py-4">
-          {navigation.map((item) => (
-            <Button
-              key={item.name}
-              asChild
-              variant={pathname === item.href ? 'secondary' : 'ghost'}
-              className={cn(
-                'w-full justify-start',
-                pathname === item.href ? 'bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90' : 'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground text-primary-foreground'
-              )}
-            >
-              <Link href={item.href}>
-                <item.icon className="mr-3 h-5 w-5" />
-                {item.name}
-              </Link>
-            </Button>
-          ))}
-        </nav>
-      </aside>
-      <div className="flex-1 bg-background overflow-auto">
-        {children}
-      </div>
+    <div className="relative min-h-[calc(100vh-4rem)]">
+      <main className="pb-16">{children}</main>
+
+      <nav className="fixed bottom-0 left-0 right-0 z-40 border-t bg-primary">
+        <TooltipProvider delayDuration={0}>
+          <div className="mx-auto flex h-16 max-w-md items-center justify-around">
+            {navigation.map((item) => {
+              const isActive =
+                (item.href === '/dashboard' &&
+                  (pathname === '/dashboard' ||
+                    pathname.startsWith('/dashboard/records'))) ||
+                (item.href !== '/dashboard' && pathname.startsWith(item.href));
+
+              return (
+                <Tooltip key={item.name}>
+                  <TooltipTrigger asChild>
+                    <Link
+                      href={item.href}
+                      className={cn(
+                        'flex h-full w-full items-center justify-center transition-colors',
+                        isActive
+                          ? 'text-primary-foreground'
+                          : 'text-primary-foreground/60 hover:text-primary-foreground'
+                      )}
+                    >
+                      <item.icon className="h-6 w-6" />
+                      <span className="sr-only">{item.name}</span>
+                    </Link>
+                  </TooltipTrigger>
+                  <TooltipContent side="top">
+                    <p>{item.name}</p>
+                  </TooltipContent>
+                </Tooltip>
+              );
+            })}
+          </div>
+        </TooltipProvider>
+      </nav>
     </div>
   );
 }
