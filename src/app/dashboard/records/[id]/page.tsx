@@ -41,6 +41,31 @@ export default function StudentDetailsPage() {
     return visits ? [...visits].sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()) : [];
   }, [visits]);
 
+  const visitStats = useMemo(() => {
+    if (!visits || visits.length === 0) {
+      return {
+        totalVisits: 0,
+        mostCommonReason: 'N/A',
+      };
+    }
+
+    const reasonCounts = visits.reduce((acc, visit) => {
+      acc[visit.reason] = (acc[visit.reason] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+
+    const mostCommonReason = Object.entries(reasonCounts).reduce(
+      (a, b) => (b[1] > a[1] ? b : a),
+      ['', 0]
+    )[0];
+
+    return {
+      totalVisits: visits.length,
+      mostCommonReason: mostCommonReason || 'N/A',
+    };
+  }, [visits]);
+
+
   if (studentLoading || visitsLoading) {
     return (
         <div className="p-4 md:p-8 space-y-8">
@@ -99,6 +124,16 @@ export default function StudentDetailsPage() {
             </InfoItem>
             <InfoItem label="Year Level" value={String(student.yearLevel)} />
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-headline">Visit Analytics</CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <InfoItem label="Total Visits" value={String(visitStats.totalVisits)} />
+          <InfoItem label="Most Common Reason" value={visitStats.mostCommonReason} />
         </CardContent>
       </Card>
 
