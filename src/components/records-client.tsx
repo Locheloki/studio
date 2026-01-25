@@ -126,7 +126,7 @@ export function RecordsClient({ students }: RecordsClientProps) {
                   <TableCell>
                     <div className="flex items-center gap-3">
                       <Avatar>
-                        <AvatarImage src={student.avatarUrl} alt={student.name} data-ai-hint="person portrait" />
+                        <AvatarImage src={student.avatarUrl} alt={student.name} />
                         <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
                       </Avatar>
                       <div className="font-medium">{student.name}</div>

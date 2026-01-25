@@ -81,7 +81,6 @@ export default function StudentDetailsPage() {
             <AvatarImage
               src={student.avatarUrl}
               alt={student.name}
-              data-ai-hint="person portrait"
             />
             <AvatarFallback className="text-3xl">
               {student.name.charAt(0)}

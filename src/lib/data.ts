@@ -9,10 +9,6 @@ import {
 } from 'firebase/firestore';
 import type { ClinicVisit, Student, Program, YearLevel } from './types';
 import { format } from 'date-fns';
-import { PlaceHolderImages } from './placeholder-images';
-
-const avatar =
-  PlaceHolderImages.find((img) => img.id === 'student-avatar')?.imageUrl || '';
 
 export async function addClinicVisit(
   db: Firestore,
@@ -36,8 +32,8 @@ export async function addClinicVisit(
       name: visitData.name,
       program: visitData.program,
       yearLevel: visitData.yearLevel,
-      gender: 'Unknown', 
-      avatarUrl: avatar,
+      gender: 'Unknown',
+      avatarUrl: '',
     };
     const newStudentRef = await addDoc(studentsRef, newStudent);
     studentDocId = newStudentRef.id;
