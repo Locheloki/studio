@@ -14,7 +14,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Table,
   TableBody,
@@ -44,46 +44,52 @@ export function DailyLogClient({ visits, selectedDate }: DailyLogClientProps) {
 
   return (
     <div className="grid md:grid-cols-3 gap-8 items-start">
-      <div className="md:col-span-1 space-y-4">
-        <div className="space-y-2">
-          <h2 className="text-lg font-semibold font-headline">Select a Date</h2>
-          <Popover open={isCalendarOpen} onOpenChange={setCalendarOpen}>
-            <PopoverTrigger asChild>
-              <Button
-                variant={'outline'}
-                className={cn(
-                  'w-full justify-start text-left font-normal',
-                  !selectedDate && 'text-muted-foreground'
-                )}
-              >
-                <CalendarIcon className="mr-2 h-4 w-4" />
-                {selectedDate ? (
-                  format(new Date(selectedDate), 'PPP')
-                ) : (
-                  <span>Pick a date</span>
-                )}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0">
-              <Calendar
-                mode="single"
-                selected={new Date(selectedDate)}
-                onSelect={handleDateSelect}
-                disabled={(date) =>
-                  date > new Date() || date < new Date('1900-01-01')
-                }
-                initialFocus
-              />
-            </PopoverContent>
-          </Popover>
-        </div>
+      <div className="md:col-span-1">
+        <Card>
+          <CardHeader>
+            <CardTitle className="font-headline text-lg">Select a Date</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Popover open={isCalendarOpen} onOpenChange={setCalendarOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant={'outline'}
+                  className={cn(
+                    'w-full justify-start text-left font-normal',
+                    !selectedDate && 'text-muted-foreground'
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {selectedDate ? (
+                    format(new Date(selectedDate), 'PPP')
+                  ) : (
+                    <span>Pick a date</span>
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0">
+                <Calendar
+                  mode="single"
+                  selected={new Date(selectedDate)}
+                  onSelect={handleDateSelect}
+                  disabled={(date) =>
+                    date > new Date() || date < new Date('1900-01-01')
+                  }
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
+          </CardContent>
+        </Card>
       </div>
       <div className="md:col-span-2">
         <Card>
-          <CardContent className="p-0">
-            <h2 className="text-lg font-semibold p-4 border-b font-headline">
-              Visits for {format(new Date(selectedDate), 'MMMM d, yyyy')}
-            </h2>
+          <CardHeader>
+             <CardTitle className="font-headline text-lg">
+               Visits for {format(new Date(selectedDate), 'MMMM d, yyyy')}
+             </CardTitle>
+          </CardHeader>
+          <CardContent>
             <Table>
               <TableHeader>
                 <TableRow>
