@@ -76,8 +76,13 @@ export default function LoginPage() {
       await signInWithEmailAndPassword(auth, email, password);
       toast({ title: 'Success!', description: 'Redirecting to dashboard...' });
     } catch (error: any) {
-      // If the admin user doesn't exist and the correct initial password is used, create it.
-      if (error.code === 'auth/user-not-found' && password === 'admin') {
+      // If sign-in fails, it might be because the user doesn't exist.
+      // In modern Firebase, 'auth/invalid-credential' is common for both not-found and wrong-password.
+      // We attempt to create the user only if the password is the default 'admin'.
+      if (
+        (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') &&
+        password === 'admin'
+      ) {
         try {
           await createUserWithEmailAndPassword(auth, email, password);
           toast({
@@ -85,15 +90,16 @@ export default function LoginPage() {
             description: 'Redirecting to dashboard...',
           });
         } catch (creationError: any) {
+          // This catch block will be hit if the email already exists (i.e., password was wrong on sign-in attempt)
+          // or if another creation error occurs. We show a generic message.
           toast({
             variant: 'destructive',
-            title: 'Admin Setup Failed',
-            description:
-              'Could not create the initial admin user. ' +
-              creationError.message,
+            title: 'Login Failed',
+            description: 'Invalid username or password.',
           });
         }
       } else {
+        // This handles cases where the password was wrong and was not 'admin', or other Firebase errors.
         toast({
           variant: 'destructive',
           title: 'Login Failed',
