@@ -9,6 +9,7 @@ import {
   doc,
   writeBatch,
   updateDoc,
+  setDoc,
 } from 'firebase/firestore';
 import type { ClinicVisit, Student, Program, YearLevel, Gender } from './types';
 import { format } from 'date-fns';
@@ -31,7 +32,12 @@ export async function addClinicVisit(
   let studentDocId: string;
 
   if (querySnapshot.empty) {
+    // Create a new ref with a unique ID first
+    const newStudentRef = doc(collection(db, 'students'));
+    studentDocId = newStudentRef.id;
+
     const newStudent: Student = {
+      id: studentDocId,
       studentId: visitData.studentId,
       name: visitData.name,
       program: visitData.program,
@@ -42,8 +48,8 @@ export async function addClinicVisit(
       emergencyContactName: '',
       emergencyContactNumber: '',
     };
-    const newStudentRef = await addDoc(studentsRef, newStudent);
-    studentDocId = newStudentRef.id;
+    // Now set the document with the full student data
+    await setDoc(newStudentRef, newStudent);
   } else {
     const studentDoc = querySnapshot.docs[0];
     studentDocId = studentDoc.id;

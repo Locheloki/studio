@@ -44,6 +44,7 @@ import {
 } from '@/components/ui/select';
 
 const StudentDetailsSchema = z.object({
+  id: z.string(),
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   studentId: z.string().min(5, 'Student ID must be at least 5 characters.'),
   program: z.enum(programs),
@@ -75,6 +76,7 @@ export default function StudentDetailsPage() {
   const form = useForm<StudentDetailsFormData>({
     resolver: zodResolver(StudentDetailsSchema),
     defaultValues: {
+      id: '',
       name: '',
       studentId: '',
       contactNumber: '',
@@ -86,6 +88,7 @@ export default function StudentDetailsPage() {
   useEffect(() => {
     if (student) {
       form.reset({
+        id: student.id,
         name: student.name,
         studentId: student.studentId,
         program: student.program,
@@ -190,7 +193,7 @@ export default function StudentDetailsPage() {
           <Card>
             <CardHeader>
               <CardTitle className="font-headline">
-                Personal &amp; Academic Information
+                Personal & Academic Information
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">

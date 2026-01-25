@@ -6,6 +6,10 @@
       "type": "object",
       "description": "Represents a student's information.",
       "properties": {
+        "id": {
+          "type": "string",
+          "description": "The unique identifier for the student document, same as the Firestore document ID."
+        },
         "studentId": {
           "type": "string",
           "description": "The student's ID number."
@@ -44,6 +48,7 @@
         }
       },
       "required": [
+        "id",
         "studentId",
         "name",
         "program",
