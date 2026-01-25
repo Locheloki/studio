@@ -43,9 +43,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 
-// Schema for form validation
+// Schema for form validation - no longer includes 'id'
 const StudentDetailsSchema = z.object({
-  id: z.string(),
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   studentId: z.string().min(1, 'Student ID is required.'),
   program: z.enum(programs),
@@ -64,7 +63,7 @@ export default function StudentDetailsPage() {
   const { toast } = useToast();
   const studentDocId = params.id as string;
 
-  // Fetch student data
+  // Fetch student data. useDoc returns data with an 'id' property.
   const studentRef = useMemoFirebase(() => (firestore && studentDocId ? doc(firestore, 'students', studentDocId) : null), [firestore, studentDocId]);
   const { data: student, isLoading: studentLoading, error: studentError } = useDoc<Student>(studentRef);
   
@@ -78,7 +77,6 @@ export default function StudentDetailsPage() {
   const form = useForm<StudentDetailsFormData>({
     resolver: zodResolver(StudentDetailsSchema),
     defaultValues: {
-      id: '',
       name: '',
       studentId: '',
       program: 'BSIT',
@@ -94,7 +92,6 @@ export default function StudentDetailsPage() {
   useEffect(() => {
     if (student) {
       form.reset({
-        id: student.id,
         name: student.name,
         studentId: student.studentId,
         program: student.program,
@@ -115,7 +112,7 @@ export default function StudentDetailsPage() {
   const onSubmit = async (data: StudentDetailsFormData) => {
     if (!firestore || !studentDocId) return;
     try {
-      // Use the dedicated update function
+      // Pass the form data directly. It no longer contains an 'id'.
       await updateStudentDetails(firestore, studentDocId, data);
       toast({
         title: 'Success!',

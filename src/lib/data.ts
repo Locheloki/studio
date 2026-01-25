@@ -36,9 +36,8 @@ export async function addClinicVisit(
     const newStudentRef = doc(collection(db, 'students'));
     studentDocId = newStudentRef.id;
 
-    // Create the full student object, including the ID.
+    // Create the full student object, without the redundant ID.
     const newStudent: Student = {
-      id: studentDocId,
       studentId: visitData.studentId,
       name: visitData.name,
       program: visitData.program,
