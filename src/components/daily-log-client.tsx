@@ -35,15 +35,13 @@ export function DailyLogClient({ visits, selectedDate }: DailyLogClientProps) {
     <div className="grid md:grid-cols-3 gap-8">
       <div className="md:col-span-1">
         <Card>
-          <CardContent className="p-0">
-            <Calendar
-              mode="single"
-              selected={new Date(selectedDate)}
-              onSelect={handleDateSelect}
-              disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
-              initialFocus
-            />
-          </CardContent>
+          <Calendar
+            mode="single"
+            selected={new Date(selectedDate)}
+            onSelect={handleDateSelect}
+            disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
+            initialFocus
+          />
         </Card>
       </div>
       <div className="md:col-span-2">
