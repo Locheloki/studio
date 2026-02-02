@@ -1,3 +1,4 @@
+'use client';
 export type Student = {
   studentId: string;
   name: string;
@@ -11,13 +12,27 @@ export type Student = {
   emergencyContactNumber?: string;
 };
 
+export const visitReasons = [
+  'Feeling Sick',
+  'Injury',
+  'Medication',
+  'Consultation',
+  'Follow-up',
+  'Other',
+] as const;
+export type VisitReason = (typeof visitReasons)[number];
+
 export type ClinicVisit = {
   id: string;
   studentDocId: string;
   studentId: string;
   studentName: string;
+  program: Program;
+  yearLevel: YearLevel;
+  gender: Gender;
   date: string; // ISO date string
-  reason: string;
+  reason: VisitReason;
+  remarks?: string;
   academicYear: string;
 };
 

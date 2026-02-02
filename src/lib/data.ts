@@ -11,7 +11,7 @@ import {
   updateDoc,
   setDoc,
 } from 'firebase/firestore';
-import type { ClinicVisit, Student, Program, YearLevel, Gender } from './types';
+import type { ClinicVisit, Student, Program, YearLevel, Gender, VisitReason } from './types';
 import { format } from 'date-fns';
 
 export async function addClinicVisit(
@@ -22,7 +22,8 @@ export async function addClinicVisit(
     program: Program;
     yearLevel: YearLevel;
     gender: Gender;
-    reason: string;
+    reason: VisitReason;
+    remarks?: string;
   }
 ) {
   const studentsRef = collection(db, 'students');
@@ -68,8 +69,12 @@ export async function addClinicVisit(
     studentDocId: studentDocId,
     studentId: visitData.studentId,
     studentName: visitData.name,
+    program: visitData.program,
+    yearLevel: visitData.yearLevel,
+    gender: visitData.gender,
     date: format(new Date(), 'yyyy-MM-dd'),
     reason: visitData.reason,
+    remarks: visitData.remarks || '',
     academicYear: '2023-2024', // This can be made dynamic later
   };
 

@@ -254,6 +254,7 @@ export default function StudentDetailsPage() {
                             <TableRow>
                             <TableHead className="font-bold">Date</TableHead>
                             <TableHead className="font-bold">Reason for Visit</TableHead>
+                            <TableHead className="font-bold">Remarks</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -264,11 +265,12 @@ export default function StudentDetailsPage() {
                                     {format(new Date(visit.date), 'MMMM d, yyyy')}
                                 </TableCell>
                                 <TableCell>{visit.reason}</TableCell>
+                                <TableCell>{visit.remarks}</TableCell>
                                 </TableRow>
                             ))
                             ) : (
                             <TableRow>
-                                <TableCell colSpan={2} className="h-24 text-center">
+                                <TableCell colSpan={3} className="h-24 text-center">
                                 No visit history found.
                                 </TableCell>
                             </TableRow>

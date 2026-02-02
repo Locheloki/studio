@@ -6,7 +6,7 @@ import { useDebouncedCallback } from 'use-debounce';
 import Link from 'next/link';
 
 import type { Student } from '@/lib/types';
-import { genders, programs, yearLevels } from '@/lib/types';
+import { genders, programs, yearLevels, visitReasons } from '@/lib/types';
 import { deleteStudentAndVisits } from '@/lib/data';
 import { useFirestore } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
@@ -110,8 +110,8 @@ export function RecordsClient({ students }: RecordsClientProps) {
     <div className="space-y-6">
       <Card>
         <CardContent className="p-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
-            <div className="relative">
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 items-end">
+            <div className="relative md:col-span-3 lg:col-span-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search by name or ID..."
@@ -139,8 +139,14 @@ export function RecordsClient({ students }: RecordsClientProps) {
               onValueChange={(value) => handleFilterChange('gender', value)}
               items={genders}
             />
+             <FilterSelect
+              placeholder="Reason"
+              value={searchParams.get('reason') || 'all'}
+              onValueChange={(value) => handleFilterChange('reason', value)}
+              items={visitReasons}
+            />
             {hasFilters && (
-              <Button variant="ghost" onClick={clearFilters} className="md:col-span-2 lg:col-span-4">
+              <Button variant="ghost" onClick={clearFilters} className="md:col-span-3 lg:col-span-5">
                 <X className="mr-2 h-4 w-4" /> Clear All Filters
               </Button>
             )}

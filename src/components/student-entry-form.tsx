@@ -25,7 +25,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { programs, yearLevels, genders } from '@/lib/types';
+import { programs, yearLevels, genders, visitReasons } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
 import {
   useFirestore,
@@ -46,9 +46,10 @@ const VisitSchema = z.object({
   gender: z.enum(genders, {
     errorMap: () => ({ message: 'Please select a gender.' }),
   }),
-  reason: z
-    .string()
-    .min(10, 'Please provide a detailed reason for your visit (min. 10 characters).'),
+  reason: z.enum(visitReasons, {
+    errorMap: () => ({ message: 'Please select a reason for your visit.' }),
+  }),
+  remarks: z.string().optional(),
 });
 
 type VisitFormData = z.infer<typeof VisitSchema>;
@@ -82,7 +83,8 @@ export function StudentEntryForm() {
       program: undefined,
       yearLevel: undefined,
       gender: undefined,
-      reason: '',
+      reason: undefined,
+      remarks: '',
     },
   });
 
@@ -235,9 +237,33 @@ export function StudentEntryForm() {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Reason for Visit</FormLabel>
+              <Select onValueChange={field.onChange} value={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a reason" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {visitReasons.map((r) => (
+                    <SelectItem key={r} value={r}>
+                      {r}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="remarks"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Remarks (Optional)</FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder="Describe your symptoms or reason for visit..."
+                  placeholder="Provide more details, e.g., 'Headache and fever for 2 days'."
                   className="resize-none"
                   disabled={isSubmitting}
                   {...field}

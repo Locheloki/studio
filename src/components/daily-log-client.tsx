@@ -79,6 +79,7 @@ export function DailyLogClient({ visits, selectedDate }: DailyLogClientProps) {
                 <TableRow>
                   <TableHead>Student Name</TableHead>
                   <TableHead>Reason for Visit</TableHead>
+                  <TableHead>Remarks</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -89,11 +90,12 @@ export function DailyLogClient({ visits, selectedDate }: DailyLogClientProps) {
                         {visit.studentName}
                       </TableCell>
                       <TableCell>{visit.reason}</TableCell>
+                      <TableCell>{visit.remarks}</TableCell>
                     </TableRow>
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={2} className="h-24 text-center">
+                    <TableCell colSpan={3} className="h-24 text-center">
                       No visits recorded for this day.
                     </TableCell>
                   </TableRow>

@@ -72,6 +72,18 @@
           "type": "string",
           "description": "The student's full name (denormalized)."
         },
+        "program": {
+            "type": "string",
+            "description": "The student's academic program (denormalized)."
+        },
+        "yearLevel": {
+            "type": "string",
+            "description": "The student's year level (denormalized)."
+        },
+        "gender": {
+            "type": "string",
+            "description": "The student's gender (denormalized)."
+        },
         "date": {
           "type": "string",
           "description": "The date of the clinic visit.",
@@ -79,7 +91,19 @@
         },
         "reason": {
           "type": "string",
-          "description": "The reason the student visited the clinic."
+          "description": "The reason the student visited the clinic.",
+          "enum": [
+            "Feeling Sick",
+            "Injury",
+            "Medication",
+            "Consultation",
+            "Follow-up",
+            "Other"
+          ]
+        },
+        "remarks": {
+            "type": "string",
+            "description": "Additional details or remarks about the visit."
         },
         "academicYear": {
           "type": "string",
@@ -91,7 +115,10 @@
         "studentId",
         "studentName",
         "date",
-        "reason"
+        "reason",
+        "program",
+        "yearLevel",
+        "gender"
       ]
     }
   },
