@@ -1,13 +1,26 @@
 "use client";
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Stethoscope, ArrowLeft, LayoutDashboard } from 'lucide-react';
+import { Stethoscope, ArrowLeft, LayoutDashboard, LogOut, User as UserIcon } from 'lucide-react';
+import { useUser, useAuth } from '@/firebase';
+import { signOut } from 'firebase/auth';
+import { Badge } from '@/components/ui/badge';
 
 export function Header() {
   const pathname = usePathname();
+  const router = useRouter();
+  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
+  
   const isDashboard = pathname.startsWith('/dashboard');
+  const isStaff = user && !user.isAnonymous;
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.push('/');
+  };
 
   return (
     <header className="bg-background/80 backdrop-blur-sm border-b sticky top-0 z-40">
@@ -17,21 +30,44 @@ export function Header() {
           <span>CPR | Health Hub</span>
         </Link>
         
-        <nav>
+        <nav className="flex items-center gap-2">
+          {!isUserLoading && isStaff && (
+            <div className="hidden md:flex items-center gap-2 mr-4 px-3 py-1 bg-secondary/50 rounded-full border text-[10px] font-medium text-muted-foreground">
+              <UserIcon className="h-3 w-3" />
+              <span>{user.email}</span>
+            </div>
+          )}
+
           {isDashboard ? (
-            <Button asChild variant="outline" size="sm">
+            <Button asChild variant="outline" size="sm" className="h-8">
               <Link href="/">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Student Form
               </Link>
             </Button>
           ) : (
-            <Button asChild size="sm">
-              <Link href="/dashboard">
-                <LayoutDashboard className="mr-2 h-4 w-4" />
-                Staff Dashboard
-              </Link>
-            </Button>
+            <>
+              {isStaff ? (
+                <div className="flex items-center gap-2">
+                  <Button asChild size="sm" className="h-8">
+                    <Link href="/dashboard">
+                      <LayoutDashboard className="mr-2 h-4 w-4" />
+                      Dashboard
+                    </Link>
+                  </Button>
+                  <Button variant="ghost" size="icon" onClick={handleLogout} className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10">
+                    <LogOut className="h-4 w-4" />
+                  </Button>
+                </div>
+              ) : (
+                <Button asChild size="sm" className="h-8">
+                  <Link href="/dashboard">
+                    <LayoutDashboard className="mr-2 h-4 w-4" />
+                    Staff Access
+                  </Link>
+                </Button>
+              )}
+            </>
           )}
         </nav>
       </div>

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { BookText, Users, Calendar, LogOut, ShieldCheck, AlertCircle } from 'lucide-react';
+import { BookText, Users, Calendar, LogOut, ShieldCheck, AlertCircle, Home } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
@@ -31,10 +31,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
 
-  const userRef = useMemoFirebase(() => user ? doc(firestore, 'users', user.uid) : null, [firestore, user]);
-  const { data: userData, isLoading: isRoleLoading, error: roleError } = useDoc<{ role: UserRole, name: string }>(userRef);
+  const userRef = useMemoFirebase(() => user && !user.isAnonymous ? doc(firestore, 'users', user.uid) : null, [firestore, user]);
+  const { data: userData, isLoading: isRoleLoading } = useDoc<{ role: UserRole, name: string }>(userRef);
 
   useEffect(() => {
+    // Only redirect if we are SURE the user is not staff
     if (!isUserLoading && (!user || user.isAnonymous)) {
       router.push('/login');
     }
@@ -45,7 +46,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     router.push('/');
   };
 
-  if (isUserLoading || isRoleLoading) {
+  if (isUserLoading || (user && !user.isAnonymous && isRoleLoading)) {
     return (
       <div className="h-screen w-screen flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
@@ -57,21 +58,29 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   // Handle case where user is logged in but profile doc is missing or access is denied
-  if (!userData && !isRoleLoading) {
+  // We only show this if the user object exists but we specifically couldn't find their role doc
+  if (user && !user.isAnonymous && !userData && !isRoleLoading) {
     return (
       <div className="h-screen w-screen flex items-center justify-center bg-background p-4">
         <div className="max-w-md text-center space-y-4">
           <AlertCircle className="h-12 w-12 text-destructive mx-auto" />
-          <h2 className="text-xl font-bold font-headline">Access Denied</h2>
+          <h2 className="text-xl font-bold font-headline">Staff Profile Required</h2>
           <p className="text-muted-foreground">
-            We couldn't verify your staff permissions. Please try logging in again to refresh your credentials.
+            We found your account ({user.email}), but your staff profile hasn't been initialized yet.
           </p>
-          <Button onClick={handleLogout} className="w-full">
-            Return to Login
-          </Button>
+          <div className="flex flex-col gap-2">
+            <Button onClick={() => window.location.reload()} variant="outline">Retry Authorization</Button>
+            <Button onClick={handleLogout} variant="ghost" className="text-destructive">Sign Out</Button>
+          </div>
         </div>
       </div>
     );
+  }
+
+  // If the user is anonymous or null, the useEffect will handle the redirect.
+  // We return null here to avoid rendering the dashboard content while redirecting.
+  if (!user || user.isAnonymous) {
+    return null;
   }
 
   return (
@@ -83,9 +92,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </Badge>
           <span className="text-xs text-muted-foreground font-medium">| {userData?.name || user?.email}</span>
         </div>
-        <Button variant="ghost" size="sm" onClick={handleLogout} className="text-xs h-8">
-          <LogOut className="mr-2 h-3 w-3" /> Logout
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="sm" asChild className="text-xs h-8">
+            <Link href="/"><Home className="mr-2 h-3 w-3" /> Public Form</Link>
+          </Button>
+          <Button variant="ghost" size="sm" onClick={handleLogout} className="text-xs h-8 text-destructive hover:text-destructive hover:bg-destructive/10">
+            <LogOut className="mr-2 h-3 w-3" /> Logout
+          </Button>
+        </div>
       </div>
 
       <main className="pb-24">{children}</main>
