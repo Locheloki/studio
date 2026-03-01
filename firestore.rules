@@ -25,13 +25,19 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
+      // Users can always read their own profile. Staff can read all profiles.
       allow read: if isSignedIn() && (request.auth.uid == userId || isStaff());
-      allow write: if isAdmin();
+      // Allow users to create or update their own profile document. 
+      // This is necessary for the initial admin account setup.
+      allow write: if isSignedIn() && (request.auth.uid == userId || isAdmin());
     }
 
     match /students/{studentDocId} {
+      // Staff can see all students. Anonymous students can see records to check for existing IDs.
       allow read: if isStaff() || (isSignedIn() && request.auth.token.firebase.sign_in_provider == 'anonymous');
+      // Staff and anonymous students can log visits.
       allow create, update: if isStaff() || (isSignedIn() && request.auth.token.firebase.sign_in_provider == 'anonymous');
+      // Only Admins can delete student records.
       allow delete: if isAdmin();
     }
 

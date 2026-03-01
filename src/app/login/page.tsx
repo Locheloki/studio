@@ -40,7 +40,7 @@ export default function LoginPage() {
         userCredential = await signInWithEmailAndPassword(auth, email, password);
       } catch (err: any) {
         // 2. If it's the admin account and it doesn't exist yet, create it automatically
-        if (email === 'admin@clinic.com' && (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/invalid-email')) {
+        if (email === 'admin@clinic.com' && (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/invalid-email' || err.code === 'auth/wrong-password')) {
           userCredential = await createUserWithEmailAndPassword(auth, email, password);
         } else {
           throw err;
@@ -48,6 +48,7 @@ export default function LoginPage() {
       }
 
       // 3. Ensure the Firestore user document exists with the Admin role
+      // This write will now succeed because of the updated security rules
       if (userCredential?.user) {
         await setDoc(doc(firestore, 'users', userCredential.user.uid), {
           email: email,
@@ -105,9 +106,11 @@ export default function LoginPage() {
                 {email === 'admin@clinic.com' ? 'Login as Admin' : 'Sign In'}
               </Button>
             </form>
-            <p className="mt-4 text-center text-[10px] text-muted-foreground italic">
-              Use admin@clinic.com / admin123 for full administrative access.
-            </p>
+            <div className="mt-4 p-3 bg-muted rounded-lg text-center">
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold mb-1">Testing Credentials</p>
+              <p className="text-xs font-mono">admin@clinic.com</p>
+              <p className="text-xs font-mono">admin123</p>
+            </div>
           </CardContent>
         </Card>
       </div>
