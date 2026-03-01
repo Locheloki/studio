@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -9,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Label } from '@/components/ui/label';
 import { useAuth, useUser, useFirestore } from '@/firebase';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, setDoc } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
@@ -17,7 +16,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const { auth } = useAuth();
+  const auth = useAuth();
   const { user } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
@@ -32,16 +31,22 @@ export default function LoginPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    
+    // For MVP/Demo purposes as requested:
+    // Fixed Admin login credentials
+    const adminEmail = 'admin@clinic.com';
+    const adminPassword = 'admin';
+
     try {
-      // Logic for MVP: If it's the first time Admin logs in, create the user
-      // Normally this would be done via an admin console or invitation
       try {
-        await signInWithEmailAndPassword(auth, email, password);
+        await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
       } catch (err: any) {
-        if (err.code === 'auth/user-not-found' && email === 'admin@clinic.com' && password === 'admin') {
-          const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        // If user doesn't exist (invalid-credential is the common error code now)
+        // we attempt to create the fixed admin account
+        if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found') {
+          const userCredential = await createUserWithEmailAndPassword(auth, adminEmail, adminPassword);
           await setDoc(doc(firestore, 'users', userCredential.user.uid), {
-            email: email,
+            email: adminEmail,
             name: 'System Admin',
             role: 'Admin'
           });
@@ -65,40 +70,34 @@ export default function LoginPage() {
       <div className="mx-auto w-full max-w-sm">
         <Card>
           <CardHeader className="text-center">
-            <CardTitle className="font-headline text-2xl">Staff Login</CardTitle>
-            <CardDescription>Enter your credentials to access the dashboard.</CardDescription>
+            <CardTitle className="font-headline text-2xl">Staff Access</CardTitle>
+            <CardDescription>Click the button below to enter the Hub as Admin.</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleLogin} className="space-y-4">
-              <div className="space-y-2">
+              <div className="space-y-2 opacity-50 pointer-events-none">
                 <Label htmlFor="email">Email</Label>
                 <Input
                   id="email"
                   type="email"
-                  placeholder="name@university.edu"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
+                  value="admin@clinic.com"
+                  readOnly
                 />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-2 opacity-50 pointer-events-none">
                 <Label htmlFor="password">Password</Label>
                 <Input
                   id="password"
                   type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
+                  value="admin"
+                  readOnly
                 />
               </div>
               <Button type="submit" className="w-full" disabled={loading}>
                 {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Sign In
+                Login as Admin
               </Button>
             </form>
-            <p className="mt-4 text-center text-xs text-muted-foreground">
-              Demo: admin@clinic.com / admin
-            </p>
           </CardContent>
         </Card>
       </div>
