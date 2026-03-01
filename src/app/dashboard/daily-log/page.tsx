@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, use } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { collection, query, where } from 'firebase/firestore';
 import { format } from 'date-fns';
@@ -10,10 +10,10 @@ import { ClinicVisit } from '@/lib/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 
-export default function DailyLogPage() {
+export default function DailyLogPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
+  const resolvedSearchParams = use(searchParams);
   const firestore = useFirestore();
-  const searchParams = useSearchParams();
-  const selectedDate = searchParams.get('date') || format(new Date(), 'yyyy-MM-dd');
+  const selectedDate = (resolvedSearchParams.date as string) || format(new Date(), 'yyyy-MM-dd');
 
   const visitsQuery = useMemoFirebase(
     () =>

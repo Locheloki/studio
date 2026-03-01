@@ -1,6 +1,6 @@
 'use client';
 import { useParams } from 'next/navigation';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, use } from 'react';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -135,9 +135,9 @@ function StudentProfileForm({ student, studentDocId }: { student: Student & { id
 }
 
 
-export default function StudentDetailsPage() {
-  const params = useParams();
-  const studentDocId = params.id as string;
+export default function StudentDetailsPage({ params }: { params: Promise<{ id: string }> }) {
+  const resolvedParams = use(params);
+  const studentDocId = resolvedParams.id;
   const firestore = useFirestore();
 
   const studentRef = useMemoFirebase(

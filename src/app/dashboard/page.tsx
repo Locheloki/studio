@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 import type { Program, YearLevel, Gender } from '@/lib/types';
 import { RecordsClient } from '@/components/records-client';
 import { useSearchParams } from 'next/navigation';
@@ -8,14 +9,15 @@ import type { Student } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card } from '@/components/ui/card';
 
-export default function RecordsPage() {
+export default function RecordsPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
+  const resolvedSearchParams = use(searchParams);
   const firestore = useFirestore();
-  const searchParams = useSearchParams();
+  const searchParamsHook = useSearchParams();
 
-  const queryString = searchParams.get('query') || '';
-  const program = searchParams.get('program') as Program | null;
-  const yearLevel = searchParams.get('yearLevel') as YearLevel | null;
-  const gender = searchParams.get('gender') as Gender | null;
+  const queryString = (resolvedSearchParams.query as string) || '';
+  const program = resolvedSearchParams.program as Program | null;
+  const yearLevel = resolvedSearchParams.yearLevel as YearLevel | null;
+  const gender = resolvedSearchParams.gender as Gender | null;
 
   // Fetch Students for the directory
   const studentsQuery = useMemoFirebase(() => {
