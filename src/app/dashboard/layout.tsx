@@ -44,6 +44,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const handleLogout = async () => {
     await signOut(auth);
+    router.push('/login');
+  };
+
+  const handleExitToHome = async () => {
+    await signOut(auth);
     router.push('/');
   };
 
@@ -95,8 +100,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" asChild className="text-xs h-8">
-            <Link href="/"><Home className="mr-2 h-3 w-3" /> Student Form</Link>
+          <Button variant="ghost" size="sm" onClick={handleExitToHome} className="text-xs h-8">
+            <Home className="mr-2 h-3 w-3" /> Student Form & Logout
           </Button>
           <Button variant="ghost" size="sm" onClick={handleLogout} className="text-xs h-8 text-destructive hover:text-destructive hover:bg-destructive/10">
             <LogOut className="mr-2 h-3 w-3" /> Logout
