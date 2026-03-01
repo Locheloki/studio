@@ -1,4 +1,3 @@
-
 'use client';
 import {
   collection,
@@ -51,6 +50,7 @@ export async function addClinicVisit(
       contactNumber: '',
       emergencyContactName: '',
       emergencyContactNumber: '',
+      lastReason: visitData.reason,
     };
     await setDoc(newStudentRef, newStudent);
   } else {
@@ -61,6 +61,7 @@ export async function addClinicVisit(
       program: visitData.program,
       yearLevel: visitData.yearLevel,
       gender: visitData.gender,
+      lastReason: visitData.reason,
     });
   }
 

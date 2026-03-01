@@ -1,11 +1,10 @@
-
 'use client';
 
 import { useState, useTransition, useMemo } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useDebouncedCallback } from 'use-debounce';
 import Link from 'next/link';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc } from 'firebase/firestore';
 
 import type { Student, UserRole } from '@/lib/types';
 import { genders, programs, yearLevels, visitReasons } from '@/lib/types';
@@ -31,7 +30,7 @@ import {
 } from '@/components/ui/table';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { X, Search, Loader2, MoreHorizontal, CheckSquare, Square } from 'lucide-react';
+import { X, Search, MoreHorizontal } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from './ui/badge';
 import { Checkbox } from './ui/checkbox';
@@ -100,7 +99,7 @@ export function RecordsClient({ students }: RecordsClientProps) {
     if (!firestore || selectedIds.length === 0) return;
     startTransition(async () => {
       try {
-        await bulkUpdateStudents(firestore, selectedIds, { [field]: value });
+        await bulkUpdateStudents(firestore, selectedIds, { [field]: value as any });
         toast({ title: 'Success', description: `Updated ${selectedIds.length} records.` });
         setSelectedIds([]);
       } catch (err) {
@@ -128,12 +127,12 @@ export function RecordsClient({ students }: RecordsClientProps) {
     <div className="space-y-6">
       <Card>
         <CardContent className="p-4">
-          <div className="flex flex-col md:flex-row gap-4 justify-between items-end">
-            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 items-end flex-1">
+          <div className="flex flex-col gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search..."
+                  placeholder="Search students..."
                   defaultValue={searchParams.get('query')?.toString()}
                   onChange={(e) => handleSearch(e.target.value)}
                   className="pl-10"
@@ -151,34 +150,50 @@ export function RecordsClient({ students }: RecordsClientProps) {
                 onValueChange={(v) => handleFilterChange('yearLevel', v)}
                 items={yearLevels}
               />
-              {hasFilters && (
-                <Button variant="ghost" onClick={() => replace(pathname)} className="h-10">
-                  <X className="mr-2 h-4 w-4" /> Clear
-                </Button>
-              )}
+              <FilterSelect
+                placeholder="Gender"
+                value={searchParams.get('gender') || 'all'}
+                onValueChange={(v) => handleFilterChange('gender', v)}
+                items={genders}
+              />
+              <FilterSelect
+                placeholder="Last Reason"
+                value={searchParams.get('reason') || 'all'}
+                onValueChange={(v) => handleFilterChange('reason', v)}
+                items={visitReasons}
+              />
             </div>
 
-            {selectedIds.length > 0 && !isSupervisor && (
-              <div className="flex items-center gap-2 bg-secondary/50 p-2 rounded-lg border">
-                <span className="text-xs font-medium px-2">{selectedIds.length} selected</span>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button size="sm" variant="outline">Bulk Actions</Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent>
-                    <DropdownMenuLabel>Update Program</DropdownMenuLabel>
-                    {programs.map(p => (
-                      <DropdownMenuItem key={p} onClick={() => handleBulkUpdate('program', p)}>{p}</DropdownMenuItem>
-                    ))}
-                    <DropdownMenuSeparator />
-                    <DropdownMenuLabel>Update Year</DropdownMenuLabel>
-                    {yearLevels.map(y => (
-                      <DropdownMenuItem key={y} onClick={() => handleBulkUpdate('yearLevel', y)}>{y}</DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-2">
+                {hasFilters && (
+                  <Button variant="outline" size="sm" onClick={() => replace(pathname)} className="h-8">
+                    <X className="mr-2 h-3 w-3" /> Clear Filters
+                  </Button>
+                )}
+                {selectedIds.length > 0 && !isSupervisor && (
+                  <div className="flex items-center gap-2 bg-secondary/30 px-3 py-1 rounded-md border text-xs">
+                    <span className="font-semibold">{selectedIds.length} selected</span>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button size="sm" variant="ghost" className="h-7 px-2">Bulk Actions</Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        <DropdownMenuLabel>Update Program</DropdownMenuLabel>
+                        {programs.map(p => (
+                          <DropdownMenuItem key={p} onClick={() => handleBulkUpdate('program', p)}>{p}</DropdownMenuItem>
+                        ))}
+                        <DropdownMenuSeparator />
+                        <DropdownMenuLabel>Update Year</DropdownMenuLabel>
+                        {yearLevels.map(y => (
+                          <DropdownMenuItem key={y} onClick={() => handleBulkUpdate('yearLevel', y)}>{y}</DropdownMenuItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -190,10 +205,10 @@ export function RecordsClient({ students }: RecordsClientProps) {
               <TableHead className="w-[50px]">
                 <Checkbox checked={selectedIds.length === students.length && students.length > 0} onCheckedChange={toggleAll} />
               </TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead className="hidden md:table-cell">ID</TableHead>
-              <TableHead className="hidden lg:table-cell">Program</TableHead>
-              <TableHead className="hidden lg:table-cell">Year</TableHead>
+              <TableHead>Student Details</TableHead>
+              <TableHead className="hidden lg:table-cell">Gender</TableHead>
+              <TableHead className="hidden lg:table-cell">Program/Year</TableHead>
+              <TableHead className="hidden md:table-cell">Last Reason</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -206,16 +221,28 @@ export function RecordsClient({ students }: RecordsClientProps) {
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      <Avatar className="h-8 w-8">
+                      <Avatar className="h-9 w-9 border">
                         <AvatarImage src={student.avatarUrl} alt={student.name} />
-                        <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
+                        <AvatarFallback className="text-xs">{student.name.charAt(0)}</AvatarFallback>
                       </Avatar>
-                      <div className="font-medium text-sm">{student.name}</div>
+                      <div>
+                        <div className="font-semibold text-sm leading-none mb-1">{student.name}</div>
+                        <div className="text-[10px] font-mono text-muted-foreground">{student.studentId}</div>
+                      </div>
                     </div>
                   </TableCell>
-                  <TableCell className="hidden md:table-cell font-mono text-xs">{student.studentId}</TableCell>
-                  <TableCell className="hidden lg:table-cell"><Badge variant="secondary" className="text-[10px]">{student.program}</Badge></TableCell>
-                  <TableCell className="hidden lg:table-cell text-xs">{student.yearLevel}</TableCell>
+                  <TableCell className="hidden lg:table-cell">
+                    <span className="text-xs">{student.gender}</span>
+                  </TableCell>
+                  <TableCell className="hidden lg:table-cell">
+                    <div className="flex flex-col gap-1">
+                      <Badge variant="secondary" className="text-[9px] w-fit px-1.5">{student.program}</Badge>
+                      <span className="text-[10px] text-muted-foreground">{student.yearLevel}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell">
+                    <span className="text-xs font-medium">{student.lastReason || 'None'}</span>
+                  </TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
@@ -236,7 +263,7 @@ export function RecordsClient({ students }: RecordsClientProps) {
                 </TableRow>
               ))
             ) : (
-              <TableRow><TableCell colSpan={6} className="text-center h-24">No students found.</TableCell></TableRow>
+              <TableRow><TableCell colSpan={6} className="text-center h-24 text-muted-foreground italic">No student records found matches your criteria.</TableCell></TableRow>
             )}
           </TableBody>
         </Table>
@@ -245,12 +272,16 @@ export function RecordsClient({ students }: RecordsClientProps) {
       <AlertDialog open={!!studentToDelete} onOpenChange={(o) => !o && setStudentToDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-            <AlertDialogDescription>Delete record for {studentToDelete?.name}. This cannot be undone.</AlertDialogDescription>
+            <AlertDialogTitle>Permanent Deletion</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete <strong>{studentToDelete?.name}</strong>? This will also remove all clinic visits associated with this student.
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} disabled={isPending} className="bg-destructive">Delete</AlertDialogAction>
+            <AlertDialogAction onClick={handleDelete} disabled={isPending} className="bg-destructive hover:bg-destructive/90">
+              Delete Record
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -261,7 +292,7 @@ export function RecordsClient({ students }: RecordsClientProps) {
 function FilterSelect({ placeholder, value, onValueChange, items }: { placeholder: string, value: string, onValueChange: (v: string) => void, items: readonly string[] }) {
   return (
     <Select value={value} onValueChange={onValueChange}>
-      <SelectTrigger><SelectValue placeholder={placeholder} /></SelectTrigger>
+      <SelectTrigger className="h-10"><SelectValue placeholder={placeholder} /></SelectTrigger>
       <SelectContent>
         <SelectItem value="all">All {placeholder}s</SelectItem>
         {items.map((i) => (<SelectItem key={i} value={i}>{i}</SelectItem>))}

@@ -1,8 +1,7 @@
 'use client';
 import { use } from 'react';
-import type { Program, YearLevel, Gender } from '@/lib/types';
+import type { Program, YearLevel, Gender, VisitReason } from '@/lib/types';
 import { RecordsClient } from '@/components/records-client';
-import { useSearchParams } from 'next/navigation';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, where, orderBy, startAt, endAt } from 'firebase/firestore';
 import type { Student } from '@/lib/types';
@@ -12,12 +11,12 @@ import { Card } from '@/components/ui/card';
 export default function RecordsPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
   const resolvedSearchParams = use(searchParams);
   const firestore = useFirestore();
-  const searchParamsHook = useSearchParams();
 
   const queryString = (resolvedSearchParams.query as string) || '';
   const program = resolvedSearchParams.program as Program | null;
   const yearLevel = resolvedSearchParams.yearLevel as YearLevel | null;
   const gender = resolvedSearchParams.gender as Gender | null;
+  const reason = resolvedSearchParams.reason as VisitReason | null;
 
   // Fetch Students for the directory
   const studentsQuery = useMemoFirebase(() => {
@@ -27,13 +26,14 @@ export default function RecordsPage({ searchParams }: { searchParams: Promise<{ 
     if (program && program !== 'all') q = query(q, where('program', '==', program));
     if (yearLevel && yearLevel !== 'all') q = query(q, where('yearLevel', '==', yearLevel));
     if (gender && gender !== 'all') q = query(q, where('gender', '==', gender));
+    if (reason && reason !== 'all') q = query(q, where('lastReason', '==', reason));
     
     if (queryString) {
       q = query(q, orderBy('name'), startAt(queryString), endAt(queryString + '\uf8ff'));
     }
 
     return q;
-  }, [firestore, program, yearLevel, gender, queryString]);
+  }, [firestore, program, yearLevel, gender, reason, queryString]);
 
   const { data: students, isLoading, error: studentsError } = useCollection<Student>(studentsQuery);
 

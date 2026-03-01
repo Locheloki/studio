@@ -27,7 +27,7 @@ service cloud.firestore {
     match /users/{userId} {
       // Users can always read their own profile. Staff can read all profiles.
       allow read: if isSignedIn() && (request.auth.uid == userId || isStaff());
-      // Allow users to write their own profile document. 
+      // Users can write their own profile doc. This is essential for initial registration.
       allow write: if isSignedIn() && request.auth.uid == userId;
     }
 

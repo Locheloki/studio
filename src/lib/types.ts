@@ -1,4 +1,3 @@
-
 'use client';
 
 export type UserRole = 'Nurse' | 'Admin' | 'Supervisor';
@@ -21,6 +20,7 @@ export type Student = {
   contactNumber?: string;
   emergencyContactName?: string;
   emergencyContactNumber?: string;
+  lastReason?: VisitReason;
 };
 
 export const visitReasons = [
