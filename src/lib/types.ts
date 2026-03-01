@@ -1,4 +1,15 @@
+
 'use client';
+
+export type UserRole = 'Nurse' | 'Admin' | 'Supervisor';
+
+export type AppUser = {
+  uid: string;
+  email: string;
+  name: string;
+  role: UserRole;
+};
+
 export type Student = {
   studentId: string;
   name: string;
@@ -23,6 +34,7 @@ export const visitReasons = [
 export type VisitReason = (typeof visitReasons)[number];
 
 export type TriageSeverity = 'Low' | 'Medium' | 'High';
+export type VisitStatus = 'Pending' | 'Reviewed' | 'Follow-up Required';
 
 export type ClinicVisit = {
   id: string;
@@ -32,12 +44,25 @@ export type ClinicVisit = {
   program: Program;
   yearLevel: YearLevel;
   gender: Gender;
-  date: string; // ISO date string (yyyy-MM-dd)
+  date: string;
   reason: VisitReason;
   remarks?: string;
+  status: VisitStatus;
   academicYear: string;
   triageSeverity?: TriageSeverity;
   aiBrief?: string;
+};
+
+export type AppointmentStatus = 'Scheduled' | 'Completed' | 'Cancelled';
+
+export type Appointment = {
+  id: string;
+  studentId: string;
+  studentName: string;
+  date: string;
+  time: string;
+  reason: string;
+  status: AppointmentStatus;
 };
 
 export type Program = 'BSIT' | 'BSCS' | 'BSCE' | 'BSED' | 'BSN';

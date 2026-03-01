@@ -1,30 +1,76 @@
+
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { BookText, Users } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { BookText, Users, Calendar, LogOut, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import type { UserRole } from '@/lib/types';
+import { useEffect } from 'react';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { signOut } from 'firebase/auth';
 
 const navigation = [
   { name: 'Records', href: '/dashboard', icon: Users },
+  { name: 'Appointments', href: '/dashboard/appointments', icon: Calendar },
   { name: 'Daily Log', href: '/dashboard/daily-log', icon: BookText },
 ];
 
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { auth } = useAuth();
+  const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
+
+  const userRef = useMemoFirebase(() => user ? doc(firestore, 'users', user.uid) : null, [firestore, user]);
+  const { data: userData, isLoading: isRoleLoading } = useDoc<{ role: UserRole, name: string }>(userRef);
+
+  useEffect(() => {
+    if (!isUserLoading && (!user || user.isAnonymous)) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.push('/');
+  };
+
+  if (isUserLoading || isRoleLoading) {
+    return (
+      <div className="h-screen w-screen flex items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-4">
+          <ShieldCheck className="h-12 w-12 text-primary animate-pulse" />
+          <p className="text-sm font-headline font-medium animate-pulse">Authenticating Hub Access...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative min-h-screen">
+      <div className="bg-primary/5 border-b px-8 py-2 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Badge variant="outline" className="bg-background font-headline text-[10px] uppercase tracking-wider">
+            {userData?.role || 'Staff'} Access
+          </Badge>
+          <span className="text-xs text-muted-foreground font-medium">| {userData?.name || user?.email}</span>
+        </div>
+        <Button variant="ghost" size="sm" onClick={handleLogout} className="text-xs h-8">
+          <LogOut className="mr-2 h-3 w-3" /> Logout
+        </Button>
+      </div>
+
       <main className="pb-24">{children}</main>
 
       <div className="fixed bottom-4 inset-x-0 z-40 flex justify-center">
@@ -32,12 +78,7 @@ export default function DashboardLayout({
           <TooltipProvider delayDuration={0}>
             <div className="flex items-center justify-around gap-8">
               {navigation.map((item) => {
-                const isActive =
-                  (item.href === '/dashboard' &&
-                    (pathname === '/dashboard' ||
-                      pathname.startsWith('/dashboard/records'))) ||
-                  (item.href !== '/dashboard' && pathname.startsWith(item.href));
-
+                const isActive = pathname === item.href || (item.href === '/dashboard' && pathname.startsWith('/dashboard/records'));
                 return (
                   <Tooltip key={item.name}>
                     <TooltipTrigger asChild>
@@ -54,9 +95,7 @@ export default function DashboardLayout({
                         <span className="sr-only">{item.name}</span>
                       </Link>
                     </TooltipTrigger>
-                    <TooltipContent side="top">
-                      <p>{item.name}</p>
-                    </TooltipContent>
+                    <TooltipContent side="top"><p>{item.name}</p></TooltipContent>
                   </Tooltip>
                 );
               })}

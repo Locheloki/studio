@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect } from 'react';
@@ -54,16 +55,7 @@ const VisitSchema = z.object({
 
 type VisitFormData = z.infer<typeof VisitSchema>;
 
-function SubmitButton({ isSubmitting }: { isSubmitting: boolean }) {
-  return (
-    <Button type="submit" disabled={isSubmitting} className="w-full">
-      {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-      Submit Visit
-    </Button>
-  );
-}
-
-export function StudentEntryForm() {
+export function StudentEntryForm({ onIdChange }: { onIdChange?: (id: string) => void }) {
   const { toast } = useToast();
   const firestore = useFirestore();
   const auth = useAuth();
@@ -88,87 +80,66 @@ export function StudentEntryForm() {
     },
   });
 
-  const {
-    handleSubmit,
-    reset,
-    formState: { isSubmitting },
-  } = form;
+  const { watch } = form;
+  const currentId = watch('studentId');
+
+  useEffect(() => {
+    if (currentId && currentId.length >= 5) {
+      onIdChange?.(currentId);
+    } else {
+      onIdChange?.('');
+    }
+  }, [currentId, onIdChange]);
 
   const onSubmit = async (data: VisitFormData) => {
     if (!firestore) {
-        toast({
-        variant: 'destructive',
-        title: 'Uh oh! Something went wrong.',
-        description: 'Database not available. Please try again later.',
-      });
+      toast({ variant: 'destructive', title: 'Error', description: 'Database unavailable.' });
       return;
     }
     try {
       await addClinicVisit(firestore, data);
-      toast({
-        title: 'Success!',
-        description: 'Your clinic visit has been successfully logged.',
-      });
-      reset();
+      toast({ title: 'Success!', description: 'Your clinic visit has been successfully logged.' });
+      form.reset();
     } catch (error) {
-      console.error(error);
-      toast({
-        variant: 'destructive',
-        title: 'Uh oh! Something went wrong.',
-        description: 'Failed to log your visit. Please try again.',
-      });
+      toast({ variant: 'destructive', title: 'Error', description: 'Failed to log your visit.' });
     }
   };
 
   return (
     <Form {...form}>
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <FormField
           control={form.control}
           name="name"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Full Name</FormLabel>
-              <FormControl>
-                <Input {...field} />
-              </FormControl>
+              <FormControl><Input {...field} /></FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <FormField
-              control={form.control}
-              name="studentId"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Student ID</FormLabel>
-                  <FormControl>
-                    <Input {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
+          <FormField
+            control={form.control}
+            name="studentId"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Student ID</FormLabel>
+                <FormControl><Input {...field} /></FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
             control={form.control}
             name="gender"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Gender</FormLabel>
                 <Select onValueChange={field.onChange} value={field.value}>
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select your gender" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {genders.map((g) => (
-                      <SelectItem key={g} value={g}>
-                        {g}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
+                  <FormControl><SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl>
+                  <SelectContent>{genders.map((g) => (<SelectItem key={g} value={g}>{g}</SelectItem>))}</SelectContent>
                 </Select>
                 <FormMessage />
               </FormItem>
@@ -182,22 +153,9 @@ export function StudentEntryForm() {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Program</FormLabel>
-                <Select
-                  onValueChange={field.onChange}
-                  value={field.value}
-                >
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select your program" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {programs.map((p) => (
-                      <SelectItem key={p} value={p}>
-                        {p}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
+                <Select onValueChange={field.onChange} value={field.value}>
+                  <FormControl><SelectTrigger><SelectValue placeholder="Select program" /></SelectTrigger></FormControl>
+                  <SelectContent>{programs.map((p) => (<SelectItem key={p} value={p}>{p}</SelectItem>))}</SelectContent>
                 </Select>
                 <FormMessage />
               </FormItem>
@@ -209,22 +167,9 @@ export function StudentEntryForm() {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Year Level</FormLabel>
-                <Select
-                  onValueChange={field.onChange}
-                  value={field.value}
-                >
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select your year level" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {yearLevels.map((y) => (
-                      <SelectItem key={y} value={y}>
-                        {y}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
+                <Select onValueChange={field.onChange} value={field.value}>
+                  <FormControl><SelectTrigger><SelectValue placeholder="Select year level" /></SelectTrigger></FormControl>
+                  <SelectContent>{yearLevels.map((y) => (<SelectItem key={y} value={y}>{y}</SelectItem>))}</SelectContent>
                 </Select>
                 <FormMessage />
               </FormItem>
@@ -238,18 +183,8 @@ export function StudentEntryForm() {
             <FormItem>
               <FormLabel>Reason for Visit</FormLabel>
               <Select onValueChange={field.onChange} value={field.value}>
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select a reason" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {visitReasons.map((r) => (
-                    <SelectItem key={r} value={r}>
-                      {r}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
+                <FormControl><SelectTrigger><SelectValue placeholder="Select reason" /></SelectTrigger></FormControl>
+                <SelectContent>{visitReasons.map((r) => (<SelectItem key={r} value={r}>{r}</SelectItem>))}</SelectContent>
               </Select>
               <FormMessage />
             </FormItem>
@@ -261,19 +196,15 @@ export function StudentEntryForm() {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Remarks (Optional)</FormLabel>
-              <FormControl>
-                <Textarea
-                  placeholder="Provide more details, e.g., 'Headache and fever for 2 days'."
-                  className="resize-none"
-                  disabled={isSubmitting}
-                  {...field}
-                />
-              </FormControl>
+              <FormControl><Textarea placeholder="More details..." {...field} /></FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        <SubmitButton isSubmitting={isSubmitting} />
+        <Button type="submit" disabled={form.formState.isSubmitting} className="w-full h-12 text-lg">
+          {form.formState.isSubmitting && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}
+          Log My Visit
+        </Button>
       </form>
     </Form>
   );

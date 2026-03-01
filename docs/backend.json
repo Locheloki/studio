@@ -1,155 +1,100 @@
+
 {
   "entities": {
+    "User": {
+      "title": "User",
+      "type": "object",
+      "description": "Represents a staff member with a specific role.",
+      "properties": {
+        "email": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string", "enum": ["Nurse", "Admin", "Supervisor"] }
+      },
+      "required": ["email", "role"]
+    },
     "Student": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Student",
       "type": "object",
-      "description": "Represents a student's information.",
       "properties": {
-        "studentId": {
-          "type": "string",
-          "description": "The student's ID number."
-        },
-        "name": {
-          "type": "string",
-          "description": "The student's full name."
-        },
-        "program": {
-          "type": "string",
-          "description": "The student's academic program."
-        },
-        "yearLevel": {
-          "type": "string",
-          "description": "The student's year level."
-        },
-        "gender": {
-          "type": "string",
-          "description": "The student's gender."
-        },
-        "address": {
-          "type": "string",
-          "description": "The student's full address."
-        },
-        "avatarUrl": {
-          "type": "string",
-          "description": "URL for the student's avatar image."
-        },
-        "contactNumber": {
-          "type": "string",
-          "description": "The student's contact number."
-        },
-        "emergencyContactName": {
-          "type": "string",
-          "description": "Name of the person to contact in an emergency."
-        },
-        "emergencyContactNumber": {
-          "type": "string",
-          "description": "Contact number of the emergency contact person."
-        }
+        "studentId": { "type": "string" },
+        "name": { "type": "string" },
+        "program": { "type": "string" },
+        "yearLevel": { "type": "string" },
+        "gender": { "type": "string" },
+        "address": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "contactNumber": { "type": "string" },
+        "emergencyContactName": { "type": "string" },
+        "emergencyContactNumber": { "type": "string" }
       },
-      "required": [
-        "studentId",
-        "name",
-        "program",
-        "yearLevel"
-      ]
+      "required": ["studentId", "name", "program", "yearLevel"]
     },
     "ClinicVisit": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "ClinicVisit",
       "type": "object",
-      "description": "Represents a student's visit to the clinic.",
       "properties": {
-        "studentDocId": {
-          "type": "string",
-          "description": "Reference to the student document in the 'students' collection."
-        },
-        "studentId": {
-          "type": "string",
-          "description": "The student's school ID number."
-        },
-        "studentName": {
-          "type": "string",
-          "description": "The student's full name (denormalized)."
-        },
-        "program": {
-            "type": "string",
-            "description": "The student's academic program (denormalized)."
-        },
-        "yearLevel": {
-            "type": "string",
-            "description": "The student's year level (denormalized)."
-        },
-        "gender": {
-            "type": "string",
-            "description": "The student's gender (denormalized)."
-        },
-        "date": {
-          "type": "string",
-          "description": "The date of the clinic visit.",
-          "format": "date"
-        },
-        "reason": {
-          "type": "string",
-          "description": "The reason the student visited the clinic.",
-          "enum": [
-            "Feeling Sick",
-            "Injury",
-            "Medication",
-            "Consultation",
-            "Follow-up",
-            "Other"
-          ]
-        },
-        "remarks": {
-            "type": "string",
-            "description": "Additional details or remarks about the visit."
-        },
-        "academicYear": {
-          "type": "string",
-          "description": "The academic year of the visit."
-        }
+        "studentDocId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "reason": { "type": "string" },
+        "remarks": { "type": "string" },
+        "status": { "type": "string", "enum": ["Pending", "Reviewed", "Follow-up Required"] },
+        "triageSeverity": { "type": "string" },
+        "aiBrief": { "type": "string" }
+      }
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "time": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["Scheduled", "Completed", "Cancelled"] }
       },
-      "required": [
-        "studentDocId",
-        "studentId",
-        "studentName",
-        "date",
-        "reason",
-        "program",
-        "yearLevel",
-        "gender"
-      ]
+      "required": ["studentId", "date", "time", "reason"]
     }
   },
   "auth": {
-    "providers": [
-      "anonymous"
-    ]
+    "providers": ["password", "anonymous"]
   },
   "firestore": {
     "structure": [
       {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": { "$ref": "#/backend/entities/User" },
+          "description": "Staff user profiles and roles."
+        }
+      },
+      {
         "path": "/students/{studentDocId}",
         "definition": {
           "entityName": "Student",
-          "schema": {
-            "$ref": "#/backend/entities/Student"
-          },
-          "description": "Stores all student records, accessible by clinic staff."
+          "schema": { "$ref": "#/backend/entities/Student" },
+          "description": "Student medical records."
         }
       },
       {
         "path": "/clinicVisits/{visitId}",
         "definition": {
           "entityName": "ClinicVisit",
-          "schema": {
-            "$ref": "#/backend/entities/ClinicVisit"
-          },
-          "description": "Stores all clinic visit records, used for daily logs and student history."
+          "schema": { "$ref": "#/backend/entities/ClinicVisit" },
+          "description": "Logs of clinic visits."
+        }
+      },
+      {
+        "path": "/appointments/{appointmentId}",
+        "definition": {
+          "entityName": "Appointment",
+          "schema": { "$ref": "#/backend/entities/Appointment" },
+          "description": "Scheduled clinic appointments."
         }
       }
-    ],
-    "reasoning": "The data is structured with global collections for `students` and `clinicVisits`. This facilitates querying and management by clinic staff. For instance, staff can easily search all students or generate a daily log of all clinic visits by querying the `clinicVisits` collection by date. This avoids complex, nested queries and aligns with the app's core features. Security rules will manage access, initially allowing any authenticated user (including anonymous for student self-entry) to write, with stricter rules for staff to be added later."
+    ]
   }
 }

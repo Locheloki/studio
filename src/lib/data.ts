@@ -1,3 +1,4 @@
+
 'use client';
 import {
   collection,
@@ -10,15 +11,13 @@ import {
   writeBatch,
   updateDoc,
   setDoc,
+  orderBy,
+  limit,
 } from 'firebase/firestore';
-import type { ClinicVisit, Student, Program, YearLevel, Gender, VisitReason } from './types';
+import type { ClinicVisit, Student, Program, YearLevel, Gender, VisitReason, Appointment } from './types';
 import { format } from 'date-fns';
 import { analyzeSymptoms } from '@/ai/flows/triage-flow';
 
-/**
- * Logs a new clinic visit. If the student doesn't exist, a new record is created.
- * Also performs AI Triage analysis on the symptoms.
- */
 export async function addClinicVisit(
   db: Firestore,
   visitData: {
@@ -37,7 +36,6 @@ export async function addClinicVisit(
 
   let studentDocId: string;
 
-  // 1. Handle Student Record (Create or Update)
   if (querySnapshot.empty) {
     const newStudentRef = doc(collection(db, 'students'));
     studentDocId = newStudentRef.id;
@@ -58,7 +56,6 @@ export async function addClinicVisit(
   } else {
     const studentDoc = querySnapshot.docs[0];
     studentDocId = studentDoc.id;
-    // Update basic info in case student changed program/year
     await updateDoc(studentDoc.ref, {
       name: visitData.name,
       program: visitData.program,
@@ -67,7 +64,6 @@ export async function addClinicVisit(
     });
   }
 
-  // 2. Perform AI Triage Analysis
   let triageResult = { severity: 'Low' as const, brief: 'Analyzing...' };
   try {
     triageResult = await analyzeSymptoms({
@@ -75,11 +71,9 @@ export async function addClinicVisit(
       remarks: visitData.remarks || 'No specific remarks provided.',
     });
   } catch (err) {
-    console.error('AI Triage failed:', err);
     triageResult = { severity: 'Low', brief: 'Triage unavailable.' };
   }
 
-  // 3. Log the Clinic Visit
   const newVisit: Omit<ClinicVisit, 'id'> = {
     studentDocId: studentDocId,
     studentId: visitData.studentId,
@@ -90,12 +84,35 @@ export async function addClinicVisit(
     date: format(new Date(), 'yyyy-MM-dd'),
     reason: visitData.reason,
     remarks: visitData.remarks || '',
+    status: 'Pending',
     academicYear: '2023-2024',
     triageSeverity: triageResult.severity,
     aiBrief: triageResult.brief,
   };
 
   await addDoc(collection(db, 'clinicVisits'), newVisit);
+}
+
+export async function bulkUpdateStudents(db: Firestore, studentIds: string[], updates: Partial<Student>) {
+  const batch = writeBatch(db);
+  studentIds.forEach(id => {
+    const ref = doc(db, 'students', id);
+    batch.update(ref, updates);
+  });
+  await batch.commit();
+}
+
+export async function bulkReviewVisits(db: Firestore, visitIds: string[], status: 'Reviewed' | 'Follow-up Required') {
+  const batch = writeBatch(db);
+  visitIds.forEach(id => {
+    const ref = doc(db, 'clinicVisits', id);
+    batch.update(ref, { status });
+  });
+  await batch.commit();
+}
+
+export async function scheduleAppointment(db: Firestore, appointment: Omit<Appointment, 'id'>) {
+  await addDoc(collection(db, 'appointments'), appointment);
 }
 
 export async function updateStudentDetails(db: Firestore, studentDocId: string, data: Partial<Student>) {
@@ -106,14 +123,9 @@ export async function updateStudentDetails(db: Firestore, studentDocId: string, 
 export async function deleteStudentAndVisits(db: Firestore, studentDocId: string) {
   const studentRef = doc(db, 'students', studentDocId);
   const visitsQuery = query(collection(db, 'clinicVisits'), where('studentDocId', '==', studentDocId));
-
   const batch = writeBatch(db);
   const visitsSnapshot = await getDocs(visitsQuery);
-  
-  visitsSnapshot.forEach(visitDoc => {
-    batch.delete(visitDoc.ref);
-  });
+  visitsSnapshot.forEach(visitDoc => batch.delete(visitDoc.ref));
   batch.delete(studentRef);
-
   await batch.commit();
 }
