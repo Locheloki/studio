@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Stethoscope } from 'lucide-react';
+import { Stethoscope, ArrowLeft, LayoutDashboard } from 'lucide-react';
 
 export function Header() {
   const pathname = usePathname();
+  const isDashboard = pathname.startsWith('/dashboard');
 
   return (
     <header className="bg-background/80 backdrop-blur-sm border-b sticky top-0 z-40">
@@ -16,15 +17,23 @@ export function Header() {
           <span>CPR | Health Hub</span>
         </Link>
         
-        {pathname.startsWith('/dashboard') ? (
-            <Button asChild variant="outline">
-              <Link href="/">Student Form</Link>
+        <nav>
+          {isDashboard ? (
+            <Button asChild variant="outline" size="sm">
+              <Link href="/">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Student Form
+              </Link>
             </Button>
-        ) : (
-          <Button asChild>
-            <Link href="/dashboard">Staff Dashboard</Link>
-          </Button>
-        )}
+          ) : (
+            <Button asChild size="sm">
+              <Link href="/dashboard">
+                <LayoutDashboard className="mr-2 h-4 w-4" />
+                Staff Dashboard
+              </Link>
+            </Button>
+          )}
+        </nav>
       </div>
     </header>
   );

@@ -13,8 +13,6 @@ import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const auth = useAuth();
   const { user } = useUser();
@@ -32,17 +30,15 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     
-    // For MVP/Demo purposes as requested:
-    // Fixed Admin login credentials
+    // Updated to 6+ characters to satisfy Firebase security requirements
     const adminEmail = 'admin@clinic.com';
-    const adminPassword = 'admin';
+    const adminPassword = 'admin123';
 
     try {
       try {
         await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
       } catch (err: any) {
-        // If user doesn't exist (invalid-credential is the common error code now)
-        // we attempt to create the fixed admin account
+        // If user doesn't exist, we attempt to create the fixed admin account
         if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found') {
           const userCredential = await createUserWithEmailAndPassword(auth, adminEmail, adminPassword);
           await setDoc(doc(firestore, 'users', userCredential.user.uid), {
@@ -89,7 +85,7 @@ export default function LoginPage() {
                 <Input
                   id="password"
                   type="password"
-                  value="admin"
+                  value="admin123"
                   readOnly
                 />
               </div>
