@@ -62,7 +62,9 @@ export function StudentEntryForm({ onIdChange }: { onIdChange?: (id: string) => 
   const { user, isUserLoading } = useUser();
 
   useEffect(() => {
-    if (!isUserLoading && !user) {
+    // CRITICAL: Only sign in anonymously if we are DEFINITELY sure no user (staff or student) exists.
+    // This prevents accidental sign-outs for staff members visiting the form.
+    if (!isUserLoading && user === null) {
       initiateAnonymousSignIn(auth);
     }
   }, [auth, user, isUserLoading]);
@@ -196,7 +198,7 @@ export function StudentEntryForm({ onIdChange }: { onIdChange?: (id: string) => 
           render={({ field }) => (
             <FormItem>
               <FormLabel>Remarks (Optional)</FormLabel>
-              <FormControl><Textarea placeholder="More details..." {...field} /></FormControl>
+              <FormControl><Textarea placeholder="How are you feeling? Any specific symptoms..." {...field} /></FormControl>
               <FormMessage />
             </FormItem>
           )}

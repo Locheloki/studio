@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -35,9 +36,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const { data: userData, isLoading: isRoleLoading } = useDoc<{ role: UserRole, name: string }>(userRef);
 
   useEffect(() => {
-    // Only redirect if we are SURE the user is not staff
+    // Only redirect if we are SURE the user is not staff and loading is complete
     if (!isUserLoading && (!user || user.isAnonymous)) {
-      router.push('/login');
+      router.replace('/login');
     }
   }, [user, isUserLoading, router]);
 
@@ -46,30 +47,30 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     router.push('/');
   };
 
+  // While Auth or Role is loading, show a professional loading screen
   if (isUserLoading || (user && !user.isAnonymous && isRoleLoading)) {
     return (
       <div className="h-screen w-screen flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
           <ShieldCheck className="h-12 w-12 text-primary animate-pulse" />
-          <p className="text-sm font-headline font-medium animate-pulse">Authenticating Hub Access...</p>
+          <p className="text-sm font-headline font-medium animate-pulse">Verifying Staff Credentials...</p>
         </div>
       </div>
     );
   }
 
-  // Handle case where user is logged in but profile doc is missing or access is denied
-  // We only show this if the user object exists but we specifically couldn't find their role doc
+  // Handle case where user is logged in but profile doc is missing after loading finished
   if (user && !user.isAnonymous && !userData && !isRoleLoading) {
     return (
       <div className="h-screen w-screen flex items-center justify-center bg-background p-4">
         <div className="max-w-md text-center space-y-4">
           <AlertCircle className="h-12 w-12 text-destructive mx-auto" />
-          <h2 className="text-xl font-bold font-headline">Staff Profile Required</h2>
-          <p className="text-muted-foreground">
-            We found your account ({user.email}), but your staff profile hasn't been initialized yet.
+          <h2 className="text-xl font-bold font-headline">Access Authorization Required</h2>
+          <p className="text-muted-foreground text-sm">
+            Authenticated as <strong>{user.email}</strong>, but your staff profile is not active in the database.
           </p>
           <div className="flex flex-col gap-2">
-            <Button onClick={() => window.location.reload()} variant="outline">Retry Authorization</Button>
+            <Button onClick={() => window.location.reload()} variant="outline">Retry Access</Button>
             <Button onClick={handleLogout} variant="ghost" className="text-destructive">Sign Out</Button>
           </div>
         </div>
@@ -77,24 +78,25 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     );
   }
 
-  // If the user is anonymous or null, the useEffect will handle the redirect.
-  // We return null here to avoid rendering the dashboard content while redirecting.
+  // Final guard: if definitely not staff, return nothing while useEffect handles redirect
   if (!user || user.isAnonymous) {
     return null;
   }
 
   return (
     <div className="relative min-h-screen">
-      <div className="bg-primary/5 border-b px-8 py-2 flex items-center justify-between">
+      <div className="bg-primary/5 border-b px-4 md:px-8 py-2 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Badge variant="outline" className="bg-background font-headline text-[10px] uppercase tracking-wider">
             {userData?.role || 'Staff'} Access
           </Badge>
-          <span className="text-xs text-muted-foreground font-medium">| {userData?.name || user?.email}</span>
+          <span className="hidden sm:inline text-xs text-muted-foreground font-medium truncate max-w-[150px]">
+            | {userData?.name || user?.email}
+          </span>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm" asChild className="text-xs h-8">
-            <Link href="/"><Home className="mr-2 h-3 w-3" /> Public Form</Link>
+            <Link href="/"><Home className="mr-2 h-3 w-3" /> Student Form</Link>
           </Button>
           <Button variant="ghost" size="sm" onClick={handleLogout} className="text-xs h-8 text-destructive hover:text-destructive hover:bg-destructive/10">
             <LogOut className="mr-2 h-3 w-3" /> Logout
@@ -105,7 +107,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <main className="pb-24">{children}</main>
 
       <div className="fixed bottom-4 inset-x-0 z-40 flex justify-center">
-        <nav className="flex items-center justify-center h-16 px-6 bg-primary text-primary-foreground rounded-full shadow-lg border border-primary-foreground/10">
+        <nav className="flex items-center justify-center h-16 px-6 bg-primary text-primary-foreground rounded-full shadow-lg border border-primary-foreground/10 mx-4">
           <TooltipProvider delayDuration={0}>
             <div className="flex items-center justify-around gap-8">
               {navigation.map((item) => {
@@ -126,7 +128,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         <span className="sr-only">{item.name}</span>
                       </Link>
                     </TooltipTrigger>
-                    <TooltipContent side="top"><p>{item.name}</p></TooltipContent>
+                    <TooltipContent side="top"><p className="text-xs">{item.name}</p></TooltipContent>
                   </Tooltip>
                 );
               })}
