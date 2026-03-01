@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview AI Triage Flow for the Clinic Hub.
+ * @fileOverview AI Triage Flow for the CPR | Health Hub.
  * Analyzes student symptoms to provide severity levels and a brief summary for the nurse.
  */
 
@@ -30,9 +30,9 @@ Reason: {{{reason}}}
 Remarks: {{{remarks}}}
 
 Severity Guidelines:
-- High: Severe pain, potential fractures, difficulty breathing, high fever with rash, head injuries.
-- Medium: Moderate pain, persistent vomiting, minor sprains, known chronic issues acting up.
-- Low: Common cold symptoms, routine checkups, minor scratches, medication requests.`,
+- High: Severe pain, potential fractures, difficulty breathing, high fever with rash, head injuries, fainting.
+- Medium: Moderate pain, persistent vomiting, minor sprains, known chronic issues acting up, mild allergies.
+- Low: Common cold symptoms, routine checkups, minor scratches, medication requests, follow-ups.`,
 });
 
 export async function analyzeSymptoms(input: TriageInput): Promise<TriageOutput> {

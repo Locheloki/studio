@@ -4,10 +4,11 @@ import { RecordsClient } from '@/components/records-client';
 import { useSearchParams } from 'next/navigation';
 import { useMemo } from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, where, orderBy, startAt, endAt, getDocs, collectionGroup } from 'firebase/firestore';
+import { collection, query, where, orderBy, startAt, endAt } from 'firebase/firestore';
 import type { Student, ClinicVisit } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card } from '@/components/ui/card';
+import { DashboardStats } from '@/components/dashboard-stats';
 
 export default function RecordsPage() {
   const firestore = useFirestore();
@@ -19,87 +20,60 @@ export default function RecordsPage() {
   const gender = searchParams.get('gender') as Gender | null;
   const reason = searchParams.get('reason') as VisitReason | null;
 
+  // 1. Fetch Students for the directory
   const studentsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
+    let q = query(collection(firestore, 'students'));
+
+    if (program && program !== 'all') q = query(q, where('program', '==', program));
+    if (yearLevel && yearLevel !== 'all') q = query(q, where('yearLevel', '==', yearLevel));
+    if (gender && gender !== 'all') q = query(q, where('gender', '==', gender));
     
-    // If filtering by reason, we must query clinicVisits.
-    // Otherwise, we query students.
-    const isReasonFilterActive = reason && reason !== 'all';
-    let q = query(collection(firestore, isReasonFilterActive ? 'clinicVisits' : 'students'));
-
-    if (program && program !== 'all') {
-      q = query(q, where('program', '==', program));
-    }
-    if (yearLevel && yearLevel !== 'all') {
-      q = query(q, where('yearLevel', '==', yearLevel));
-    }
-    if (gender && gender !== 'all') {
-      q = query(q, where('gender', '==', gender));
-    }
-    if (isReasonFilterActive) {
-      q = query(q, where('reason', '==', reason));
-    }
-
-    if(queryString){
-        const nameField = isReasonFilterActive ? 'studentName' : 'name';
-        q = query(q, orderBy(nameField), startAt(queryString), endAt(queryString + '\uf8ff'));
+    if (queryString) {
+      q = query(q, orderBy('name'), startAt(queryString), endAt(queryString + '\uf8ff'));
     }
 
     return q;
-  }, [firestore, program, yearLevel, gender, reason, queryString]);
+  }, [firestore, program, yearLevel, gender, queryString]);
 
-  const { data: queryResults, isLoading, error } = useCollection(studentsQuery);
-  
-  const students = useMemo(() => {
-    const isReasonFilterActive = reason && reason !== 'all';
-    if (!queryResults) return [];
+  // 2. Fetch all visits for the stats component
+  const allVisitsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'clinicVisits'));
+  }, [firestore]);
 
-    if (isReasonFilterActive) {
-      // Results are ClinicVisit[], we need to transform them to Student[] and deduplicate
-      const studentMap = new Map<string, Student & {id: string}>();
-      (queryResults as ClinicVisit[]).forEach(visit => {
-        if (!studentMap.has(visit.studentId)) {
-          studentMap.set(visit.studentId, {
-            id: visit.studentDocId, // use studentDocId for linking to detail page
-            studentId: visit.studentId,
-            name: visit.studentName,
-            program: visit.program,
-            yearLevel: visit.yearLevel,
-            gender: visit.gender,
-            avatarUrl: '', // Not available in visit, but needed for RecordsClient
-          });
-        }
-      });
-      return Array.from(studentMap.values());
-    }
-    
-    // If not filtering by reason, results are already Student[]
-    return queryResults as (Student & {id: string})[];
-  }, [queryResults, reason]);
+  const { data: students, isLoading: isLoadingStudents, error: studentsError } = useCollection<Student>(studentsQuery);
+  const { data: allVisits, isLoading: isLoadingVisits } = useCollection<ClinicVisit>(allVisitsQuery);
 
+  const isLoading = isLoadingStudents || isLoadingVisits;
 
   return (
     <div className="p-4 md:p-8">
       <header className="mb-8">
-        <h1 className="text-3xl font-bold font-headline tracking-tight">
-          Student Records
+        <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">
+          Clinic Dashboard
         </h1>
         <p className="text-muted-foreground mt-1">
-          Search, filter, and manage student medical records.
+          Manage medical records and monitor health trends.
         </p>
       </header>
-       {isLoading && 
+
+      {isLoading ? (
         <div className="space-y-6">
-            <Card className="p-4"><Skeleton className="h-10 w-full" /></Card>
-            <Card className="p-4">
-                <Skeleton className="h-12 w-full mb-2" />
-                <Skeleton className="h-16 w-full mb-2" />
-                <Skeleton className="h-16 w-full" />
-            </Card>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <Skeleton className="h-[300px] w-full" />
+            <Skeleton className="h-[300px] w-full" />
+          </div>
+          <Card className="p-4"><Skeleton className="h-10 w-full" /></Card>
+          <Skeleton className="h-64 w-full" />
         </div>
-       }
-       {error && <p className="text-destructive-foreground">Error: {error.message}</p>}
-      {!isLoading && !error && <RecordsClient students={students || []} />}
+      ) : (
+        <>
+          <DashboardStats visits={allVisits || []} />
+          {studentsError && <p className="text-destructive">Error: {studentsError.message}</p>}
+          <RecordsClient students={(students as (Student & { id: string })[]) || []} />
+        </>
+      )}
     </div>
   );
 }

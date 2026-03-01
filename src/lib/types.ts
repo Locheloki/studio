@@ -32,7 +32,7 @@ export type ClinicVisit = {
   program: Program;
   yearLevel: YearLevel;
   gender: Gender;
-  date: string; // ISO date string
+  date: string; // ISO date string (yyyy-MM-dd)
   reason: VisitReason;
   remarks?: string;
   academicYear: string;
