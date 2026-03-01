@@ -2,13 +2,24 @@
 
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-import { Bar, BarChart, XAxis, YAxis, ResponsiveContainer, Cell, PieChart, Pie, Legend } from 'recharts';
-import { type ClinicVisit, type Program, type VisitReason } from '@/lib/types';
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
+import { Bar, BarChart, XAxis, YAxis, Cell, PieChart, Pie, Legend } from 'recharts';
+import { type ClinicVisit } from '@/lib/types';
 
 interface DashboardStatsProps {
   visits: ClinicVisit[];
 }
+
+const chartConfig = {
+  value: {
+    label: "Visits",
+  },
+  BSIT: { label: "BSIT", color: "hsl(var(--chart-1))" },
+  BSCS: { label: "BSCS", color: "hsl(var(--chart-2))" },
+  BSCE: { label: "BSCE", color: "hsl(var(--chart-3))" },
+  BSED: { label: "BSED", color: "hsl(var(--chart-4))" },
+  BSN: { label: "BSN", color: "hsl(var(--chart-5))" },
+} satisfies ChartConfig;
 
 export function DashboardStats({ visits }: DashboardStatsProps) {
   const reasonData = useMemo(() => {
@@ -16,7 +27,14 @@ export function DashboardStats({ visits }: DashboardStatsProps) {
     visits.forEach((v) => {
       counts[v.reason] = (counts[v.reason] || 0) + 1;
     });
-    return Object.entries(counts).map(([name, value]) => ({ name, value }));
+    // Sort by value descending for a cleaner look
+    return Object.entries(counts)
+      .map(([name, value], index) => ({ 
+        name, 
+        value,
+        fill: `hsl(var(--chart-${(index % 5) + 1}))`
+      }))
+      .sort((a, b) => b.value - a.value);
   }, [visits]);
 
   const programData = useMemo(() => {
@@ -24,60 +42,80 @@ export function DashboardStats({ visits }: DashboardStatsProps) {
     visits.forEach((v) => {
       counts[v.program] = (counts[v.program] || 0) + 1;
     });
-    return Object.entries(counts).map(([name, value]) => ({ name, value }));
+    return Object.entries(counts).map(([name, value]) => ({ 
+      name, 
+      value,
+      fill: chartConfig[name as keyof typeof chartConfig]?.color || "hsl(var(--primary))"
+    }));
   }, [visits]);
-
-  const COLORS = ['#003049', '#D6E4EF', '#669BBC', '#FDF0D5', '#C1121F'];
 
   if (visits.length === 0) return null;
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-      <Card>
+      <Card className="flex flex-col">
         <CardHeader>
           <CardTitle className="text-sm font-headline">Visits by Reason</CardTitle>
-          <CardDescription>Frequency of medical issues</CardDescription>
+          <CardDescription>Primary reasons for student clinical visits</CardDescription>
         </CardHeader>
-        <CardContent className="h-[200px]">
-          <ChartContainer config={{}}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={reasonData}>
-                <XAxis dataKey="name" hide />
-                <YAxis hide />
-                <ChartTooltip content={<ChartTooltipContent />} />
-                <Bar dataKey="value" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+        <CardContent className="flex-1 pb-0">
+          <ChartContainer config={chartConfig} className="min-h-[250px] w-full">
+            <BarChart
+              data={reasonData}
+              layout="vertical"
+              margin={{ left: 40, right: 20 }}
+            >
+              <XAxis type="number" hide />
+              <YAxis
+                dataKey="name"
+                type="category"
+                tickLine={false}
+                tickMargin={10}
+                axisLine={false}
+                className="text-[11px] font-medium"
+                width={100}
+              />
+              <ChartTooltip
+                cursor={false}
+                content={<ChartTooltipContent hideLabel />}
+              />
+              <Bar dataKey="value" radius={4} barSize={24} />
+            </BarChart>
           </ChartContainer>
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="flex flex-col">
         <CardHeader>
           <CardTitle className="text-sm font-headline">Student Demographics</CardTitle>
-          <CardDescription>Visits by Academic Program</CardDescription>
+          <CardDescription>Visits categorized by academic program</CardDescription>
         </CardHeader>
-        <CardContent className="h-[200px]">
-          <ChartContainer config={{}}>
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={programData}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={60}
-                  outerRadius={80}
-                  paddingAngle={5}
-                  dataKey="value"
-                >
-                  {programData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                  ))}
-                </Pie>
-                <ChartTooltip content={<ChartTooltipContent />} />
-                <Legend />
-              </PieChart>
-            </ResponsiveContainer>
+        <CardContent className="flex-1 pb-0">
+          <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-[250px]">
+            <PieChart>
+              <ChartTooltip
+                cursor={false}
+                content={<ChartTooltipContent hideLabel />}
+              />
+              <Pie
+                data={programData}
+                dataKey="value"
+                nameKey="name"
+                innerRadius={60}
+                strokeWidth={5}
+                paddingAngle={2}
+              >
+                {programData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={entry.fill} />
+                ))}
+              </Pie>
+              <Legend 
+                verticalAlign="bottom" 
+                height={36} 
+                iconType="circle"
+                className="text-[10px]"
+              />
+            </PieChart>
           </ChartContainer>
         </CardContent>
       </Card>
