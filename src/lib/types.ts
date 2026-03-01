@@ -22,6 +22,8 @@ export const visitReasons = [
 ] as const;
 export type VisitReason = (typeof visitReasons)[number];
 
+export type TriageSeverity = 'Low' | 'Medium' | 'High';
+
 export type ClinicVisit = {
   id: string;
   studentDocId: string;
@@ -34,6 +36,8 @@ export type ClinicVisit = {
   reason: VisitReason;
   remarks?: string;
   academicYear: string;
+  triageSeverity?: TriageSeverity;
+  aiBrief?: string;
 };
 
 export type Program = 'BSIT' | 'BSCS' | 'BSCE' | 'BSED' | 'BSN';

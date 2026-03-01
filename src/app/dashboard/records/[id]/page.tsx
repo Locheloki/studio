@@ -13,7 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { updateStudentDetails } from '@/lib/data';
 import type { Student, ClinicVisit } from '@/lib/types';
 
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { ArrowLeft, Loader2, BrainCircuit } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -159,6 +159,17 @@ export default function StudentDetailsPage() {
   const isLoading = isLoadingStudent || isLoadingVisits;
   const error = studentError || visitsError;
 
+  const getSeverityVariant = (severity?: string) => {
+    switch (severity) {
+      case 'High':
+        return 'destructive';
+      case 'Medium':
+        return 'default';
+      default:
+        return 'secondary';
+    }
+  };
+
   return (
     <div className="p-4 md:p-8 space-y-6">
       <div className="flex items-center gap-4">
@@ -253,7 +264,8 @@ export default function StudentDetailsPage() {
                         <TableHeader>
                             <TableRow>
                             <TableHead className="font-bold">Date</TableHead>
-                            <TableHead className="font-bold">Reason for Visit</TableHead>
+                            <TableHead className="font-bold">Reason</TableHead>
+                            <TableHead className="font-bold">AI Triage</TableHead>
                             <TableHead className="font-bold">Remarks</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -265,12 +277,25 @@ export default function StudentDetailsPage() {
                                     {format(new Date(visit.date), 'MMMM d, yyyy')}
                                 </TableCell>
                                 <TableCell>{visit.reason}</TableCell>
+                                <TableCell>
+                                  <div className="flex flex-col gap-1">
+                                    <Badge variant={getSeverityVariant(visit.triageSeverity)} className="w-fit">
+                                      {visit.triageSeverity || 'Low'}
+                                    </Badge>
+                                    {visit.aiBrief && (
+                                      <div className="flex items-center gap-1 text-[10px] text-muted-foreground bg-muted p-1 rounded">
+                                        <BrainCircuit className="h-3 w-3" />
+                                        <span>{visit.aiBrief}</span>
+                                      </div>
+                                    )}
+                                  </div>
+                                </TableCell>
                                 <TableCell>{visit.remarks}</TableCell>
                                 </TableRow>
                             ))
                             ) : (
                             <TableRow>
-                                <TableCell colSpan={3} className="h-24 text-center">
+                                <TableCell colSpan={4} className="h-24 text-center">
                                 No visit history found.
                                 </TableCell>
                             </TableRow>

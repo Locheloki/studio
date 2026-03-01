@@ -13,6 +13,7 @@ import {
 } from 'firebase/firestore';
 import type { ClinicVisit, Student, Program, YearLevel, Gender, VisitReason } from './types';
 import { format } from 'date-fns';
+import { analyzeSymptoms } from '@/ai/flows/triage-flow';
 
 export async function addClinicVisit(
   db: Firestore,
@@ -33,11 +34,9 @@ export async function addClinicVisit(
   let studentDocId: string;
 
   if (querySnapshot.empty) {
-    // Create a new ref with a unique ID first to ensure we have an ID.
     const newStudentRef = doc(collection(db, 'students'));
     studentDocId = newStudentRef.id;
 
-    // Create the full student object, without the redundant ID.
     const newStudent: Student = {
       studentId: visitData.studentId,
       name: visitData.name,
@@ -45,15 +44,13 @@ export async function addClinicVisit(
       yearLevel: visitData.yearLevel,
       gender: visitData.gender,
       address: '',
-      avatarUrl: '', // Default to no avatar
+      avatarUrl: '',
       contactNumber: '',
       emergencyContactName: '',
       emergencyContactNumber: '',
     };
-    // Now, set the document with the full student data.
     await setDoc(newStudentRef, newStudent);
   } else {
-    // If the student exists, get their ID and update their info.
     const studentDoc = querySnapshot.docs[0];
     studentDocId = studentDoc.id;
     await updateDoc(studentDoc.ref, {
@@ -64,7 +61,17 @@ export async function addClinicVisit(
     });
   }
 
-  // Finally, add the new clinic visit record.
+  // AI Triage Analysis
+  let triageResult = { severity: 'Low' as const, brief: '' };
+  try {
+    triageResult = await analyzeSymptoms({
+      reason: visitData.reason,
+      remarks: visitData.remarks || 'No remarks provided.',
+    });
+  } catch (err) {
+    console.error('AI Triage failed:', err);
+  }
+
   const newVisit: Omit<ClinicVisit, 'id'> = {
     studentDocId: studentDocId,
     studentId: visitData.studentId,
@@ -75,7 +82,9 @@ export async function addClinicVisit(
     date: format(new Date(), 'yyyy-MM-dd'),
     reason: visitData.reason,
     remarks: visitData.remarks || '',
-    academicYear: '2023-2024', // This can be made dynamic later
+    academicYear: '2023-2024',
+    triageSeverity: triageResult.severity,
+    aiBrief: triageResult.brief,
   };
 
   await addDoc(collection(db, 'clinicVisits'), newVisit);
