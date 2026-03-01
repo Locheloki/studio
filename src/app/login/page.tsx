@@ -30,31 +30,39 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     
-    // Updated to 6+ characters to satisfy Firebase security requirements
     const adminEmail = 'admin@clinic.com';
     const adminPassword = 'admin123';
 
     try {
+      let userCredential;
       try {
-        await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
+        // 1. Attempt to sign in
+        userCredential = await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
       } catch (err: any) {
-        // If user doesn't exist, we attempt to create the fixed admin account
+        // 2. If user doesn't exist, create them
         if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found') {
-          const userCredential = await createUserWithEmailAndPassword(auth, adminEmail, adminPassword);
-          await setDoc(doc(firestore, 'users', userCredential.user.uid), {
-            email: adminEmail,
-            name: 'System Admin',
-            role: 'Admin'
-          });
+          userCredential = await createUserWithEmailAndPassword(auth, adminEmail, adminPassword);
         } else {
           throw err;
         }
       }
+
+      // 3. CRITICAL: Ensure the Firestore user document exists with the correct role
+      // This fixes the "Missing or insufficient permissions" error on the dashboard
+      if (userCredential?.user) {
+        await setDoc(doc(firestore, 'users', userCredential.user.uid), {
+          email: adminEmail,
+          name: 'System Admin',
+          role: 'Admin'
+        }, { merge: true });
+      }
+
+      router.push('/dashboard');
     } catch (err: any) {
       toast({
         variant: 'destructive',
         title: 'Login Failed',
-        description: err.message,
+        description: err.message || 'Please check your connection and try again.',
       });
     } finally {
       setLoading(false);

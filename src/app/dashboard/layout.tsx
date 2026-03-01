@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { BookText, Users, Calendar, LogOut, ShieldCheck } from 'lucide-react';
+import { BookText, Users, Calendar, LogOut, ShieldCheck, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
@@ -32,7 +32,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const firestore = useFirestore();
 
   const userRef = useMemoFirebase(() => user ? doc(firestore, 'users', user.uid) : null, [firestore, user]);
-  const { data: userData, isLoading: isRoleLoading } = useDoc<{ role: UserRole, name: string }>(userRef);
+  const { data: userData, isLoading: isRoleLoading, error: roleError } = useDoc<{ role: UserRole, name: string }>(userRef);
 
   useEffect(() => {
     if (!isUserLoading && (!user || user.isAnonymous)) {
@@ -51,6 +51,24 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div className="flex flex-col items-center gap-4">
           <ShieldCheck className="h-12 w-12 text-primary animate-pulse" />
           <p className="text-sm font-headline font-medium animate-pulse">Authenticating Hub Access...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Handle case where user is logged in but profile doc is missing or access is denied
+  if (!userData && !isRoleLoading) {
+    return (
+      <div className="h-screen w-screen flex items-center justify-center bg-background p-4">
+        <div className="max-w-md text-center space-y-4">
+          <AlertCircle className="h-12 w-12 text-destructive mx-auto" />
+          <h2 className="text-xl font-bold font-headline">Access Denied</h2>
+          <p className="text-muted-foreground">
+            We couldn't verify your staff permissions. Please try logging in again to refresh your credentials.
+          </p>
+          <Button onClick={handleLogout} className="w-full">
+            Return to Login
+          </Button>
         </div>
       </div>
     );
