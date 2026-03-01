@@ -47,11 +47,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     router.push('/login');
   };
 
-  const handleExitToHome = async () => {
-    await signOut(auth);
-    router.push('/');
-  };
-
   // While Auth or Role is loading, show a professional loading screen
   if (isUserLoading || (user && !user.isAnonymous && isRoleLoading)) {
     return (
@@ -99,14 +94,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             | {userData?.name || user?.email}
           </span>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={handleExitToHome} className="text-xs h-8">
-            <Home className="mr-2 h-3 w-3" /> Student Form & Logout
-          </Button>
-          <Button variant="ghost" size="sm" onClick={handleLogout} className="text-xs h-8 text-destructive hover:text-destructive hover:bg-destructive/10">
-            <LogOut className="mr-2 h-3 w-3" /> Logout
-          </Button>
-        </div>
+        {/* Buttons removed as requested */}
       </div>
 
       <main className="pb-24">{children}</main>
