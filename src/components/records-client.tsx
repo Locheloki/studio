@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useTransition, useMemo } from 'react';
@@ -8,7 +9,7 @@ import { doc } from 'firebase/firestore';
 
 import type { Student, UserRole } from '@/lib/types';
 import { genders, programs, yearLevels, visitReasons } from '@/lib/types';
-import { deleteStudentAndVisits, bulkUpdateStudents } from '@/lib/data';
+import { deleteStudentAndVisits, bulkUpdateStudents, bulkDeleteStudents } from '@/lib/data';
 import { useFirestore, useUser, useDoc, useMemoFirebase } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 
@@ -30,7 +31,7 @@ import {
 } from '@/components/ui/table';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { X, Search, MoreHorizontal } from 'lucide-react';
+import { X, Search, MoreHorizontal, Trash2 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from './ui/badge';
 import { Checkbox } from './ui/checkbox';
@@ -69,6 +70,7 @@ export function RecordsClient({ students }: RecordsClientProps) {
   const { data: userData } = useDoc<{ role: UserRole }>(userRef);
 
   const [studentToDelete, setStudentToDelete] = useState<(Student & { id: string }) | null>(null);
+  const [isBulkDeleteAlertOpen, setIsBulkDeleteAlertOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isPending, startTransition] = useTransition();
 
@@ -104,6 +106,20 @@ export function RecordsClient({ students }: RecordsClientProps) {
         setSelectedIds([]);
       } catch (err) {
         toast({ variant: 'destructive', title: 'Error', description: 'Bulk update failed.' });
+      }
+    });
+  };
+
+  const handleBulkDelete = () => {
+    if (!firestore || selectedIds.length === 0) return;
+    startTransition(async () => {
+      try {
+        await bulkDeleteStudents(firestore, selectedIds);
+        toast({ title: 'Success', description: `Permanently deleted ${selectedIds.length} records.` });
+        setSelectedIds([]);
+        setIsBulkDeleteAlertOpen(false);
+      } catch (err) {
+        toast({ variant: 'destructive', title: 'Error', description: 'Bulk deletion failed.' });
       }
     });
   };
@@ -188,6 +204,18 @@ export function RecordsClient({ students }: RecordsClientProps) {
                         {yearLevels.map(y => (
                           <DropdownMenuItem key={y} onClick={() => handleBulkUpdate('yearLevel', y)}>{y}</DropdownMenuItem>
                         ))}
+                        {isAdmin && (
+                          <>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem 
+                              className="text-destructive font-medium" 
+                              onClick={() => setIsBulkDeleteAlertOpen(true)}
+                            >
+                              <Trash2 className="mr-2 h-3.5 w-3.5" />
+                              Delete Selected
+                            </DropdownMenuItem>
+                          </>
+                        )}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
@@ -269,6 +297,7 @@ export function RecordsClient({ students }: RecordsClientProps) {
         </Table>
       </Card>
 
+      {/* Individual Delete Alert */}
       <AlertDialog open={!!studentToDelete} onOpenChange={(o) => !o && setStudentToDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -281,6 +310,27 @@ export function RecordsClient({ students }: RecordsClientProps) {
             <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete} disabled={isPending} className="bg-destructive hover:bg-destructive/90">
               Delete Record
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Bulk Delete Alert */}
+      <AlertDialog open={isBulkDeleteAlertOpen} onOpenChange={setIsBulkDeleteAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-destructive flex items-center gap-2">
+              <Trash2 className="h-5 w-5" />
+              Bulk Deletion Warning
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              You are about to permanently delete <strong>{selectedIds.length}</strong> selected student records and all their associated visit history. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleBulkDelete} disabled={isPending} className="bg-destructive hover:bg-destructive/90">
+              Delete {selectedIds.length} Records
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

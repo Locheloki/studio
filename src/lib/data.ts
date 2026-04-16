@@ -1,3 +1,4 @@
+
 'use client';
 import {
   collection,
@@ -100,6 +101,20 @@ export async function bulkUpdateStudents(db: Firestore, studentIds: string[], up
     const ref = doc(db, 'students', id);
     batch.update(ref, updates);
   });
+  await batch.commit();
+}
+
+export async function bulkDeleteStudents(db: Firestore, studentIds: string[]) {
+  const batch = writeBatch(db);
+  
+  for (const studentDocId of studentIds) {
+    const studentRef = doc(db, 'students', studentDocId);
+    const visitsQuery = query(collection(db, 'clinicVisits'), where('studentDocId', '==', studentDocId));
+    const visitsSnapshot = await getDocs(visitsQuery);
+    visitsSnapshot.forEach(visitDoc => batch.delete(visitDoc.ref));
+    batch.delete(studentRef);
+  }
+  
   await batch.commit();
 }
 
