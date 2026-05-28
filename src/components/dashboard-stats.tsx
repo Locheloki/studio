@@ -13,7 +13,7 @@ interface DashboardStatsProps {
 
 const chartConfig = {
   visits: {
-    label: "Visits",
+    label: "Unique Students",
     color: "hsl(var(--primary))",
   },
   BSIT: { label: "BSIT", color: "hsl(var(--chart-1))" },
@@ -31,10 +31,17 @@ export function DashboardStats({ visits }: DashboardStatsProps) {
   }, []);
 
   const programData = useMemo(() => {
-    const counts: Record<string, number> = {};
+    // We want unique student demographics, not visit frequency
+    const uniqueStudents = new Map<string, string>();
     visits.forEach((v) => {
-      counts[v.program] = (counts[v.program] || 0) + 1;
+      uniqueStudents.set(v.studentId, v.program);
     });
+
+    const counts: Record<string, number> = {};
+    uniqueStudents.forEach((program) => {
+      counts[program] = (counts[program] || 0) + 1;
+    });
+
     return Object.entries(counts).map(([name, value]) => ({ 
       name, 
       value,
@@ -56,8 +63,8 @@ export function DashboardStats({ visits }: DashboardStatsProps) {
     <div className="grid grid-cols-1 gap-6 mb-8">
       <Card className="flex flex-col">
         <CardHeader>
-          <CardTitle className="text-sm font-headline uppercase tracking-wider">Student Demographics</CardTitle>
-          <CardDescription>Visits by academic program</CardDescription>
+          <CardTitle className="text-sm font-headline uppercase tracking-wider">Patient Demographics</CardTitle>
+          <CardDescription>Unique students served by academic program</CardDescription>
         </CardHeader>
         <CardContent className="flex-1 pb-4">
           <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-[300px]">

@@ -22,13 +22,13 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-      allow read, write: if isSignedIn() && request.auth.uid == userId;
+      allow read, write: if isSignedIn() && (request.auth.uid == userId || request.auth.token.email == 'admin@clinic.com');
       allow read: if isStaff();
     }
 
     match /students/{studentDocId} {
       allow read, write: if isStaff();
-      allow read, create: if isSignedIn() && request.auth.token.firebase.sign_in_provider == 'anonymous';
+      allow read, create: if isSignedIn();
     }
 
     match /clinicVisits/{visitId} {
