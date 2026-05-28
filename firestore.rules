@@ -10,7 +10,11 @@ service cloud.firestore {
     }
 
     function isStaff() {
-      return isSystemAdmin() || (isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)));
+      // Admin bypass must come first to avoid unnecessary document reads
+      return isSystemAdmin() || (
+        isSignedIn() && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid))
+      );
     }
 
     function isAdmin() {

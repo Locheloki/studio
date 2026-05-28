@@ -93,7 +93,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <main className="pb-24">{children}</main>
 
       <div className="fixed bottom-4 inset-x-0 z-40 flex justify-center print:hidden">
-        <nav className="flex items-center justify-center h-16 px-6 bg-primary text-primary-foreground rounded-full shadow-lg border border-primary-foreground/10 mx-4 max-w-2xl overflow-x-auto scrollbar-hide">
+        <nav className="flex items-center justify-center h-16 px-6 bg-slate-950 text-white rounded-full shadow-2xl border border-white/10 mx-4 max-w-2xl overflow-x-auto scrollbar-hide">
           <TooltipProvider delayDuration={0}>
             <div className="flex items-center justify-around gap-4 md:gap-8 min-w-max">
               {navigation.map((item) => {
@@ -104,10 +104,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                       <Link
                         href={item.href}
                         className={cn(
-                          'flex h-12 w-12 items-center justify-center rounded-full transition-colors',
+                          'flex h-12 w-12 items-center justify-center rounded-full transition-all duration-200',
                           isActive
-                            ? 'bg-primary-foreground/10 text-primary-foreground'
-                            : 'text-primary-foreground/60 hover:text-primary-foreground'
+                            ? 'bg-white/10 text-white scale-110 shadow-inner'
+                            : 'text-white/60 hover:text-white hover:bg-white/5'
                         )}
                       >
                         <item.icon className="h-6 w-6" />
