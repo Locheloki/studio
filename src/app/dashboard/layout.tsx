@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -59,7 +58,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     );
   }
 
-  if (user && !user.isAnonymous && !userData && !isRoleLoading) {
+  if (user && !user.isAnonymous && !userData && !isRoleLoading && user.email !== 'admin@clinic.com') {
     return (
       <div className="h-screen w-screen flex items-center justify-center bg-background p-4">
         <div className="max-w-md text-center space-y-4">
@@ -84,7 +83,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <div className="bg-primary/5 border-b px-4 md:px-8 py-2 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Badge variant="outline" className="bg-background font-headline text-[10px] uppercase tracking-wider">
-            {userData?.role || 'Staff'} Access
+            {userData?.role || (user.email === 'admin@clinic.com' ? 'Admin' : 'Staff')} Access
           </Badge>
           <span className="hidden sm:inline text-xs text-muted-foreground font-medium truncate max-w-[150px]">
             | {userData?.name || user?.email}

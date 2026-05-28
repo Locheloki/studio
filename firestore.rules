@@ -5,25 +5,21 @@ service cloud.firestore {
       return request.auth != null;
     }
     
-    function getUserData() {
-      let path = /databases/$(database)/documents/users/$(request.auth.uid);
-      return exists(path) ? get(path).data : null;
-    }
-
-    function hasRole(role) {
-      let userData = getUserData();
-      return isSignedIn() && userData != null && userData.role == role;
+    function isStaff() {
+      // Prioritize email check for system admin to avoid unnecessary doc fetches
+      return isSignedIn() && (
+        request.auth.token.email == 'admin@clinic.com' ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['Nurse', 'Admin', 'Supervisor'])
+      );
     }
 
     function isAdmin() {
-      // Allow if user has Admin role in DB OR if it's the specific system admin email (for initial setup)
-      return hasRole('Admin') || (isSignedIn() && request.auth.token.email == 'admin@clinic.com');
-    }
-
-    function isStaff() {
-      let userData = getUserData();
-      let isStaffInDb = isSignedIn() && userData != null && (userData.role in ['Nurse', 'Admin', 'Supervisor']);
-      return isStaffInDb || (isSignedIn() && request.auth.token.email == 'admin@clinic.com');
+      return isSignedIn() && (
+        request.auth.token.email == 'admin@clinic.com' ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin')
+      );
     }
 
     match /users/{userId} {
@@ -51,7 +47,7 @@ service cloud.firestore {
 
     match /inventory/{itemId} {
       allow read: if isStaff();
-      allow write: if isAdmin() || hasRole('Nurse');
+      allow write: if isStaff();
     }
 
     match /appointments/{appointmentId} {
