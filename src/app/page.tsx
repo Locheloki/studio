@@ -17,6 +17,7 @@ export default function Home() {
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
 
+  // Force logout of staff if they visit the public entry form
   useEffect(() => {
     if (!isUserLoading && user && !user.isAnonymous) {
       signOut(auth);

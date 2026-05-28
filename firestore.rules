@@ -5,23 +5,19 @@ service cloud.firestore {
       return request.auth != null;
     }
     
-    function isAdminEmail() {
-      return isSignedIn() && request.auth.token.email == 'admin@clinic.com';
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'admin@clinic.com' || 
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin')
+      );
     }
 
     function isStaff() {
       return isSignedIn() && (
-        isAdminEmail() || 
+        request.auth.token.email == 'admin@clinic.com' || 
         (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['Nurse', 'Admin', 'Supervisor'])
-      );
-    }
-
-    function isAdmin() {
-      return isSignedIn() && (
-        isAdminEmail() || 
-        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin')
       );
     }
 
