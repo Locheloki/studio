@@ -11,8 +11,9 @@ interface DashboardStatsProps {
 }
 
 const chartConfig = {
-  value: {
+  visits: {
     label: "Visits",
+    color: "hsl(var(--primary))",
   },
   BSIT: { label: "BSIT", color: "hsl(var(--chart-1))" },
   BSCS: { label: "BSCS", color: "hsl(var(--chart-2))" },
@@ -56,7 +57,7 @@ export function DashboardStats({ visits }: DashboardStatsProps) {
 
   if (!mounted || visits.length === 0) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 h-[350px]">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 min-h-[350px]">
         <Card className="flex items-center justify-center text-muted-foreground italic">
           Preparing analytics...
         </Card>
@@ -72,7 +73,7 @@ export function DashboardStats({ visits }: DashboardStatsProps) {
       <Card className="flex flex-col">
         <CardHeader>
           <CardTitle className="text-sm font-headline uppercase tracking-wider">Visits by Reason</CardTitle>
-          <CardDescription>Primary health concerns this semester</CardDescription>
+          <CardDescription>Primary health concerns reported</CardDescription>
         </CardHeader>
         <CardContent className="flex-1 pb-4">
           <ChartContainer config={chartConfig} className="h-[250px] w-full">
@@ -80,7 +81,7 @@ export function DashboardStats({ visits }: DashboardStatsProps) {
               <BarChart
                 data={reasonData}
                 layout="vertical"
-                margin={{ left: 10, right: 30, top: 0, bottom: 0 }}
+                margin={{ left: 20, right: 30, top: 0, bottom: 0 }}
               >
                 <XAxis type="number" hide />
                 <YAxis
@@ -89,14 +90,18 @@ export function DashboardStats({ visits }: DashboardStatsProps) {
                   tickLine={false}
                   tickMargin={10}
                   axisLine={false}
-                  className="text-[10px] font-medium"
-                  width={100}
+                  className="text-[11px] font-medium"
+                  width={110}
                 />
                 <ChartTooltip
-                  cursor={false}
+                  cursor={{ fill: 'transparent' }}
                   content={<ChartTooltipContent hideLabel />}
                 />
-                <Bar dataKey="value" radius={4} barSize={20} />
+                <Bar dataKey="value" radius={[0, 4, 4, 0]} barSize={24}>
+                  {reasonData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.fill} />
+                  ))}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </ChartContainer>
@@ -106,7 +111,7 @@ export function DashboardStats({ visits }: DashboardStatsProps) {
       <Card className="flex flex-col">
         <CardHeader>
           <CardTitle className="text-sm font-headline uppercase tracking-wider">Student Demographics</CardTitle>
-          <CardDescription>Visits distributed by academic program</CardDescription>
+          <CardDescription>Visits by academic program</CardDescription>
         </CardHeader>
         <CardContent className="flex-1 pb-4">
           <ChartContainer config={chartConfig} className="mx-auto aspect-square h-[250px]">
@@ -124,7 +129,7 @@ export function DashboardStats({ visits }: DashboardStatsProps) {
                   outerRadius={80}
                   strokeWidth={2}
                   stroke="hsl(var(--background))"
-                  paddingAngle={2}
+                  paddingAngle={4}
                 >
                   {programData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.fill} />
