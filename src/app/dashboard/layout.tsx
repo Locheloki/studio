@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { BookText, Users, Calendar, LayoutDashboard, Package, AlertCircle, ShieldCheck } from 'lucide-react';
+import { BookText, Users, Calendar, Package, AlertCircle, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
@@ -19,7 +19,6 @@ import { Badge } from '@/components/ui/badge';
 import { signOut } from 'firebase/auth';
 
 const navigation = [
-  { name: 'Overview', href: '/dashboard', icon: LayoutDashboard },
   { name: 'Records', href: '/dashboard/records', icon: Users },
   { name: 'Appointments', href: '/dashboard/appointments', icon: Calendar },
   { name: 'Daily Log', href: '/dashboard/daily-log', icon: BookText },

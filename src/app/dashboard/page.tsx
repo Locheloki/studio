@@ -1,94 +1,26 @@
-
 'use client';
 
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, limit, orderBy } from 'firebase/firestore';
-import { type ClinicVisit } from '@/lib/types';
-import { DashboardStats } from '@/components/dashboard-stats';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Printer, Loader2, ArrowRight } from 'lucide-react';
-import Link from 'next/link';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { Loader2 } from 'lucide-react';
 
-export default function DashboardOverviewPage() {
-  const firestore = useFirestore();
+/**
+ * Overview section removed as per request.
+ * Redirects the dashboard root to Records.
+ */
+export default function DashboardPage() {
+  const router = useRouter();
 
-  const visitsQuery = useMemoFirebase(() => 
-    firestore ? query(collection(firestore, 'clinicVisits'), orderBy('date', 'desc'), limit(100)) : null, [firestore]
-  );
-  const { data: visits, isLoading } = useCollection<ClinicVisit>(visitsQuery);
-
-  const handlePrint = () => {
-    window.print();
-  };
+  useEffect(() => {
+    router.replace('/dashboard/records');
+  }, [router]);
 
   return (
-    <div className="p-4 md:p-8 space-y-8">
-      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">
-            Health Hub Analytics
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            Overview of clinical trends and visit metrics.
-          </p>
-        </div>
-        <Button variant="outline" onClick={handlePrint} className="print:hidden">
-          <Printer className="mr-2 h-4 w-4" /> Generate Report
-        </Button>
-      </header>
-
-      {isLoading ? (
-        <div className="flex h-64 items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-        </div>
-      ) : visits ? (
-        <>
-          <DashboardStats visits={visits} />
-          
-          <div className="grid grid-cols-1 gap-6">
-             <Card>
-                <CardHeader className="flex flex-row items-center justify-between">
-                    <div>
-                        <CardTitle className="text-lg">Recent Clinical Activity</CardTitle>
-                        <CardDescription>Latest student check-ins and triage results.</CardDescription>
-                    </div>
-                    <Button variant="ghost" size="sm" asChild>
-                        <Link href="/dashboard/records">View All <ArrowRight className="ml-2 h-4 w-4" /></Link>
-                    </Button>
-                </CardHeader>
-                <CardContent>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {visits.slice(0, 6).map((visit) => (
-                            <div key={visit.id} className="flex items-center justify-between p-3 border rounded-lg bg-card hover:bg-accent/5 transition-colors">
-                                <div className="space-y-1">
-                                    <p className="text-sm font-bold">{visit.studentName}</p>
-                                    <div className="flex items-center gap-2">
-                                        <Badge variant="secondary" className="text-[10px]">{visit.reason}</Badge>
-                                        <span className="text-[10px] text-muted-foreground">{visit.date}</span>
-                                    </div>
-                                </div>
-                                <Badge variant={visit.triageSeverity === 'High' ? 'destructive' : 'default'} className="text-[10px]">
-                                    {visit.triageSeverity || 'Low'}
-                                </Badge>
-                            </div>
-                        ))}
-                    </div>
-                    {visits.length === 0 && (
-                      <div className="py-12 text-center text-muted-foreground italic">
-                        No recent activity recorded.
-                      </div>
-                    )}
-                </CardContent>
-             </Card>
-          </div>
-        </>
-      ) : (
-        <Card className="p-12 text-center text-muted-foreground italic">
-            No data available to generate clinical analytics.
-        </Card>
-      )}
+    <div className="h-[60vh] flex items-center justify-center">
+      <div className="flex flex-col items-center gap-4">
+        <Loader2 className="h-8 w-8 animate-spin text-primary opacity-20" />
+        <p className="text-sm text-muted-foreground font-headline animate-pulse">Entering Records System...</p>
+      </div>
     </div>
   );
 }
