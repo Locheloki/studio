@@ -30,7 +30,10 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className={cn('font-body antialiased selection:bg-primary/30 min-h-screen bg-background text-foreground')}>
+      <body 
+        className={cn('font-body antialiased selection:bg-primary/30 min-h-screen bg-background text-foreground')}
+        suppressHydrationWarning
+      >
         <ThemeProvider
           attribute="class"
           defaultTheme="light"
