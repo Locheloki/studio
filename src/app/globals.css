@@ -4,47 +4,63 @@
 
 @layer base {
   :root {
-    /* Deep Midnight Blue Base */
-    --background: 222 47% 7%;
-    --foreground: 210 40% 98%;
-
-    --card: 222 47% 10%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222 47% 10%;
-    --popover-foreground: 210 40% 98%;
-
-    /* Clinical Vibrant Blue */
+    /* Light Mode - Clean Clinical Theme */
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
     --primary: 217 91% 60%;
     --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222 47% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222 47% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+    --radius: 0.75rem;
 
+    --chart-1: 221.2 83.2% 53.3%;
+    --chart-2: 212 95% 68%;
+    --chart-3: 216 92% 60%;
+    --chart-4: 210 98% 78%;
+    --chart-5: 212 97% 87%;
+  }
+
+  .dark {
+    /* Dark Mode - Deep Midnight Blue Base */
+    --background: 222 47% 7%;
+    --foreground: 210 40% 98%;
+    --card: 222 47% 10%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222 47% 10%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217 91% 60%;
+    --primary-foreground: 210 40% 98%;
     --secondary: 222 47% 18%;
     --secondary-foreground: 210 40% 98%;
-
     --muted: 222 47% 15%;
     --muted-foreground: 215 20% 65%;
-
-    /* Subtle Accents */
     --accent: 217 91% 20%;
     --accent-foreground: 210 40% 98%;
-
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
-
     --border: 222 47% 18%;
     --input: 222 47% 15%;
     --ring: 217 91% 60%;
 
-    --radius: 0.75rem;
-
-    /* Charts */
     --chart-1: 217 91% 60%;
     --chart-2: 213 94% 68%;
     --chart-3: 210 40% 96%;
     --chart-4: 217 91% 40%;
     --chart-5: 222 47% 30%;
-
-    /* FullCalendar Custom Properties */
+    
     --fc-border-color: hsl(var(--border));
     --fc-today-bg-color: hsl(var(--primary) / 0.15);
     --fc-event-bg-color: hsl(var(--primary));
@@ -60,7 +76,6 @@
     @apply bg-background text-foreground font-body antialiased;
   }
   
-  /* FullCalendar Styling Overrides for Dark Mode */
   .fc-theme-standard td, .fc-theme-standard th {
     @apply border-border;
   }
@@ -78,7 +93,6 @@
   }
 }
 
-/* Custom Headline Font Usage */
 .font-headline {
   font-family: 'Space Grotesk', sans-serif;
 }

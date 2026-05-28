@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from 'next/link';
@@ -7,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Stethoscope, ArrowLeft, LayoutDashboard, LogOut, User as UserIcon, Loader2 } from 'lucide-react';
 import { useUser, useAuth } from '@/firebase';
 import { signOut } from 'firebase/auth';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 export function Header() {
   const pathname = usePathname();
@@ -61,10 +61,12 @@ export function Header() {
                 </div>
               )}
 
+              <ThemeToggle />
+
               {isDashboard ? (
                 <Button variant="outline" size="sm" className="h-8" onClick={handleExitDashboard}>
                   <ArrowLeft className="mr-2 h-4 w-4" />
-                  <span className="hidden sm:inline">Student Form & Logout</span>
+                  <span className="hidden sm:inline">Exit Hub</span>
                   <span className="sm:hidden">Exit</span>
                 </Button>
               ) : (
