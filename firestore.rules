@@ -10,19 +10,19 @@ service cloud.firestore {
     }
 
     function isStaff() {
-      if (!isSignedIn()) return false;
-      if (isAdminEmail()) return true;
-      
-      let userDocPath = /databases/$(database)/documents/users/$(request.auth.uid);
-      return exists(userDocPath) && get(userDocPath).data.role in ['Nurse', 'Admin', 'Supervisor'];
+      return isSignedIn() && (
+        isAdminEmail() || 
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['Nurse', 'Admin', 'Supervisor'])
+      );
     }
 
     function isAdmin() {
-      if (!isSignedIn()) return false;
-      if (isAdminEmail()) return true;
-
-      let userDocPath = /databases/$(database)/documents/users/$(request.auth.uid);
-      return exists(userDocPath) && get(userDocPath).data.role == 'Admin';
+      return isSignedIn() && (
+        isAdminEmail() || 
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin')
+      );
     }
 
     match /users/{userId} {
