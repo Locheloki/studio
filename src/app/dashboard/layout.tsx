@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { BookText, Users, Calendar, Package, AlertCircle, ShieldCheck, Activity } from 'lucide-react';
+import { BookText, Users, Calendar, Package, AlertCircle, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
@@ -79,7 +79,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="relative min-h-screen">
-      <div className="bg-primary/5 border-b px-4 md:px-8 py-2 flex items-center justify-between">
+      <div className="bg-muted/50 border-b px-4 md:px-8 py-2 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Badge variant="outline" className="bg-background font-headline text-[10px] uppercase tracking-wider">
             {userData?.role || (user.email === 'admin@clinic.com' ? 'Admin' : 'Staff')} Access

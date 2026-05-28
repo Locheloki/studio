@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 
 /**
- * Overview section removed as per request.
  * Redirects the dashboard root to Records.
  */
 export default function DashboardPage() {
