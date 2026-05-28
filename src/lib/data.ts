@@ -1,4 +1,3 @@
-
 'use client';
 import {
   collection,
@@ -51,7 +50,6 @@ export async function addClinicVisit(
       yearLevel: visitData.yearLevel,
       gender: visitData.gender,
       address: visitData.address || '',
-      avatarUrl: `https://picsum.photos/seed/${visitData.studentId}/200/200`,
       contactNumber: visitData.contactNumber || '',
       emergencyContactName: visitData.emergencyContactName || '',
       emergencyContactNumber: visitData.emergencyContactNumber || '',
