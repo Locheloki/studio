@@ -28,6 +28,10 @@ export async function addClinicVisit(
     gender: Gender;
     reason: VisitReason;
     remarks?: string;
+    contactNumber?: string;
+    address?: string;
+    emergencyContactName?: string;
+    emergencyContactNumber?: string;
   }
 ) {
   const studentsRef = collection(db, 'students');
@@ -46,11 +50,11 @@ export async function addClinicVisit(
       program: visitData.program,
       yearLevel: visitData.yearLevel,
       gender: visitData.gender,
-      address: '',
+      address: visitData.address || '',
       avatarUrl: `https://picsum.photos/seed/${visitData.studentId}/200/200`,
-      contactNumber: '',
-      emergencyContactName: '',
-      emergencyContactNumber: '',
+      contactNumber: visitData.contactNumber || '',
+      emergencyContactName: visitData.emergencyContactName || '',
+      emergencyContactNumber: visitData.emergencyContactNumber || '',
       lastReason: visitData.reason,
     };
     await setDoc(newStudentRef, newStudent);
@@ -63,6 +67,10 @@ export async function addClinicVisit(
       yearLevel: visitData.yearLevel,
       gender: visitData.gender,
       lastReason: visitData.reason,
+      address: visitData.address || '',
+      contactNumber: visitData.contactNumber || '',
+      emergencyContactName: visitData.emergencyContactName || '',
+      emergencyContactNumber: visitData.emergencyContactNumber || '',
     });
   }
 
