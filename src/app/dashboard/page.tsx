@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Printer, Loader2, ArrowRight } from 'lucide-react';
-import Link from 'next/link';
+import Link from 'link';
 
 export default function DashboardOverviewPage() {
   const firestore = useFirestore();
@@ -47,8 +47,8 @@ export default function DashboardOverviewPage() {
         <>
           <DashboardStats visits={visits} />
           
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-             <Card className="lg:col-span-2">
+          <div className="grid grid-cols-1 gap-6">
+             <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                     <div>
                         <CardTitle className="text-lg">Recent Clinical Activity</CardTitle>
@@ -59,9 +59,9 @@ export default function DashboardOverviewPage() {
                     </Button>
                 </CardHeader>
                 <CardContent>
-                    <div className="space-y-4">
-                        {visits.slice(0, 5).map((visit) => (
-                            <div key={visit.id} className="flex items-center justify-between p-3 border rounded-lg bg-card">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {visits.slice(0, 6).map((visit) => (
+                            <div key={visit.id} className="flex items-center justify-between p-3 border rounded-lg bg-card hover:bg-accent/5 transition-colors">
                                 <div className="space-y-1">
                                     <p className="text-sm font-bold">{visit.studentName}</p>
                                     <div className="flex items-center gap-2">
@@ -75,30 +75,11 @@ export default function DashboardOverviewPage() {
                             </div>
                         ))}
                     </div>
-                </CardContent>
-             </Card>
-
-             <Card>
-                <CardHeader>
-                    <CardTitle className="text-lg">Health Status</CardTitle>
-                    <CardDescription>Clinical availability summary.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                    <div className="p-4 rounded-xl bg-primary text-primary-foreground">
-                        <p className="text-xs uppercase tracking-widest font-bold opacity-70">Clinic Status</p>
-                        <h3 className="text-2xl font-headline font-bold mt-1">Fully Operational</h3>
-                        <p className="text-[10px] mt-2 opacity-80">All services available. Staff on duty: Nurse, Doctor (On Call).</p>
-                    </div>
-                    <div className="space-y-4">
-                        <div className="flex justify-between items-center text-sm">
-                            <span className="text-muted-foreground">Total Visits Today</span>
-                            <span className="font-bold">{visits.filter(v => v.date === new Date().toISOString().split('T')[0]).length}</span>
-                        </div>
-                        <div className="flex justify-between items-center text-sm">
-                            <span className="text-muted-foreground">Average Daily Load</span>
-                            <span className="font-bold">12 Students</span>
-                        </div>
-                    </div>
+                    {visits.length === 0 && (
+                      <div className="py-12 text-center text-muted-foreground italic">
+                        No recent activity recorded.
+                      </div>
+                    )}
                 </CardContent>
              </Card>
           </div>

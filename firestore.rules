@@ -1,23 +1,36 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Basic sign-in check
     function isSignedIn() {
       return request.auth != null;
     }
     
-    function isAdmin() {
+    // Check if user is the system admin via email
+    function isSystemAdmin() {
+      return isSignedIn() && request.auth.token.email == 'admin@clinic.com';
+    }
+
+    // Check if user has a staff role in Firestore
+    function hasStaffRole() {
       return isSignedIn() && (
-        request.auth.token.email == 'admin@clinic.com' || 
-        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin')
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['Nurse', 'Admin', 'Supervisor']
       );
     }
 
+    // Combined staff check
     function isStaff() {
-      return isSignedIn() && (
-        request.auth.token.email == 'admin@clinic.com' || 
-        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['Nurse', 'Admin', 'Supervisor'])
+      return isSystemAdmin() || hasStaffRole();
+    }
+
+    // Admin-only check
+    function isAdmin() {
+      return isSystemAdmin() || (
+        isSignedIn() && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin'
       );
     }
 
