@@ -33,12 +33,12 @@ export default function RootLayout({
       <body className={cn('font-body antialiased selection:bg-primary/30 min-h-screen bg-background text-foreground')}>
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark"
+          defaultTheme="light"
           enableSystem
           disableTransitionOnChange
         >
           <FirebaseClientProvider>
-            <div className="relative flex min-h-screen flex-col">
+            <div className="relative flex min-h-screen flex-col bg-background">
               <Header />
               <main className="flex-1">{children}</main>
             </div>

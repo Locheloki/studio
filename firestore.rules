@@ -5,23 +5,24 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isSystemAdmin() {
+      return isSignedIn() && request.auth.token.email == 'admin@clinic.com';
+    }
+
     function isStaff() {
-      return isSignedIn() && (
-        request.auth.token.email == 'admin@clinic.com' ||
-        exists(/databases/$(database)/documents/users/$(request.auth.uid))
-      );
+      return isSystemAdmin() || (isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)));
     }
 
     function isAdmin() {
-      return isSignedIn() && (
-        request.auth.token.email == 'admin@clinic.com' ||
-        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin')
+      return isSystemAdmin() || (
+        isSignedIn() && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin'
       );
     }
 
     match /users/{userId} {
-      allow read, write: if isSignedIn() && (request.auth.uid == userId || request.auth.token.email == 'admin@clinic.com');
+      allow read, write: if isSignedIn() && (request.auth.uid == userId || isSystemAdmin());
       allow read: if isStaff();
     }
 
