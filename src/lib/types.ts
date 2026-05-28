@@ -52,7 +52,6 @@ export type ClinicVisit = {
   academicYear: string;
   triageSeverity?: TriageSeverity;
   aiBrief?: string;
-  queueNumber?: number;
 };
 
 export type InventoryItem = {

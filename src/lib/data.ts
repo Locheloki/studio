@@ -13,7 +13,7 @@ import {
   setDoc,
   orderBy,
   limit,
-  serverTimestamp,
+  deleteDoc,
 } from 'firebase/firestore';
 import type { ClinicVisit, Student, Program, YearLevel, Gender, VisitReason, Appointment, InventoryItem } from './types';
 import { format } from 'date-fns';
@@ -74,15 +74,8 @@ export async function addClinicVisit(
     });
   }
 
-  // Get next queue number for today
   const today = format(new Date(), 'yyyy-MM-dd');
-  const queueQuery = query(collection(db, 'clinicVisits'), where('date', '==', today), orderBy('queueNumber', 'desc'), limit(1));
-  const queueSnap = await getDocs(queueQuery);
-  let queueNumber = 1;
-  if (!queueSnap.empty) {
-    queueNumber = (queueSnap.docs[0].data().queueNumber || 0) + 1;
-  }
-
+  
   let triageResult = { severity: 'Low' as const, brief: 'Analyzing...' };
   try {
     triageResult = await analyzeSymptoms({
@@ -107,7 +100,6 @@ export async function addClinicVisit(
     academicYear: '2023-2024',
     triageSeverity: triageResult.severity,
     aiBrief: triageResult.brief,
-    queueNumber,
   };
 
   await addDoc(collection(db, 'clinicVisits'), newVisit);

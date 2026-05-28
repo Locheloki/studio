@@ -4,16 +4,26 @@
 import { useState, useEffect } from 'react';
 import { StudentEntryForm } from '@/components/student-entry-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, useUser, useAuth } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
 import { format } from 'date-fns';
 import { Calendar, Bell } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import type { Appointment } from '@/lib/types';
+import { signOut } from 'firebase/auth';
 
 export default function Home() {
   const [studentId, setStudentId] = useState<string | null>(null);
   const firestore = useFirestore();
+  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
+
+  // Automatic logout for staff when visiting the public student form
+  useEffect(() => {
+    if (!isUserLoading && user && !user.isAnonymous) {
+      signOut(auth);
+    }
+  }, [user, isUserLoading, auth]);
 
   const today = format(new Date(), 'yyyy-MM-dd');
   const appointmentsQuery = useMemoFirebase(() => 
