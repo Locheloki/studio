@@ -2,47 +2,33 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Basic sign-in check
     function isSignedIn() {
       return request.auth != null;
     }
-    
-    // Check if user is the system admin via email
-    function isSystemAdmin() {
-      return isSignedIn() && request.auth.token.email == 'admin@clinic.com';
-    }
 
-    // Check if user has a staff role in Firestore
-    function hasStaffRole() {
+    function isStaff() {
       return isSignedIn() && (
-        exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['Nurse', 'Admin', 'Supervisor']
+        request.auth.token.email == 'admin@clinic.com' ||
+        exists(/databases/$(database)/documents/users/$(request.auth.uid))
       );
     }
 
-    // Combined staff check
-    function isStaff() {
-      return isSystemAdmin() || hasStaffRole();
-    }
-
-    // Admin-only check
     function isAdmin() {
-      return isSystemAdmin() || (
-        isSignedIn() && 
-        exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin'
+      return isSignedIn() && (
+        request.auth.token.email == 'admin@clinic.com' ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin')
       );
     }
 
     match /users/{userId} {
-      allow read: if isSignedIn() && (request.auth.uid == userId || isStaff());
-      allow write: if isSignedIn() && request.auth.uid == userId;
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
+      allow read: if isStaff();
     }
 
     match /students/{studentDocId} {
-      allow read: if isStaff() || (isSignedIn() && request.auth.token.firebase.sign_in_provider == 'anonymous');
-      allow create, update: if isStaff() || (isSignedIn() && request.auth.token.firebase.sign_in_provider == 'anonymous');
-      allow delete: if isAdmin();
+      allow read, write: if isStaff();
+      allow read, create: if isSignedIn() && request.auth.token.firebase.sign_in_provider == 'anonymous';
     }
 
     match /clinicVisits/{visitId} {
@@ -53,8 +39,7 @@ service cloud.firestore {
     }
 
     match /inventory/{itemId} {
-      allow read: if isStaff();
-      allow write: if isStaff();
+      allow read, write: if isStaff();
     }
 
     match /appointments/{appointmentId} {

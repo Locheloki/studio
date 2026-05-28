@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Printer, Loader2, ArrowRight } from 'lucide-react';
-import Link from 'link';
+import Link from 'next/link';
 
 export default function DashboardOverviewPage() {
   const firestore = useFirestore();
