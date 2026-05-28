@@ -172,7 +172,7 @@ export default function StudentDetailsPage({ params }: { params: Promise<{ id: s
     <div className="p-4 md:p-8 space-y-6">
       <div className="flex items-center gap-4">
         <Button asChild variant="outline" size="icon">
-          <Link href="/dashboard">
+          <Link href="/dashboard/records">
             <ArrowLeft className="h-4 w-4" />
           </Link>
         </Button>
@@ -314,7 +314,7 @@ export default function StudentDetailsPage({ params }: { params: Promise<{ id: s
             <CardContent>
                 <p>No student record was found for the provided ID. It may have been deleted.</p>
                  <Button asChild variant="link" className="px-0">
-                    <Link href="/dashboard">Return to Records</Link>
+                    <Link href="/dashboard/records">Return to Records</Link>
                 </Button>
             </CardContent>
         </Card>

@@ -5,36 +5,34 @@ service cloud.firestore {
       return request.auth != null;
     }
     
+    function isAdminEmail() {
+      return isSignedIn() && request.auth.token.email == 'admin@clinic.com';
+    }
+
     function isStaff() {
-      // Prioritize email check for system admin to avoid unnecessary doc fetches
-      return isSignedIn() && (
-        request.auth.token.email == 'admin@clinic.com' ||
-        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['Nurse', 'Admin', 'Supervisor'])
-      );
+      if (!isSignedIn()) return false;
+      if (isAdminEmail()) return true;
+      
+      let userDocPath = /databases/$(database)/documents/users/$(request.auth.uid);
+      return exists(userDocPath) && get(userDocPath).data.role in ['Nurse', 'Admin', 'Supervisor'];
     }
 
     function isAdmin() {
-      return isSignedIn() && (
-        request.auth.token.email == 'admin@clinic.com' ||
-        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin')
-      );
+      if (!isSignedIn()) return false;
+      if (isAdminEmail()) return true;
+
+      let userDocPath = /databases/$(database)/documents/users/$(request.auth.uid);
+      return exists(userDocPath) && get(userDocPath).data.role == 'Admin';
     }
 
     match /users/{userId} {
-      // Users can always read their own profile. Staff can read all profiles.
       allow read: if isSignedIn() && (request.auth.uid == userId || isStaff());
-      // Users can write their own profile doc. This is essential for initial registration.
       allow write: if isSignedIn() && request.auth.uid == userId;
     }
 
     match /students/{studentDocId} {
-      // Staff can see all students. Anonymous students can see records to check for existing IDs.
       allow read: if isStaff() || (isSignedIn() && request.auth.token.firebase.sign_in_provider == 'anonymous');
-      // Staff and anonymous students can log visits.
       allow create, update: if isStaff() || (isSignedIn() && request.auth.token.firebase.sign_in_provider == 'anonymous');
-      // Only Admins can delete student records.
       allow delete: if isAdmin();
     }
 

@@ -24,7 +24,6 @@ export default function RecordsPage({ searchParams }: { searchParams: Promise<{ 
   const gender = (typeof genderParam === 'string' ? genderParam : null) as Gender | null;
   const reason = (typeof reasonParam === 'string' ? reasonParam : null) as VisitReason | null;
 
-  // Fetch Students for the directory
   const studentsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     let q = query(collection(firestore, 'students'));
