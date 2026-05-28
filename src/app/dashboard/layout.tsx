@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { BookText, Users, Calendar, LogOut, ShieldCheck, AlertCircle, Home } from 'lucide-react';
+import { BookText, Users, Calendar, LogOut, ShieldCheck, AlertCircle, LayoutDashboard, Package, ListOrdered } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
@@ -20,9 +20,12 @@ import { Badge } from '@/components/ui/badge';
 import { signOut } from 'firebase/auth';
 
 const navigation = [
-  { name: 'Records', href: '/dashboard', icon: Users },
+  { name: 'Overview', href: '/dashboard', icon: LayoutDashboard },
+  { name: 'Records', href: '/dashboard/records', icon: Users },
+  { name: 'Queue', href: '/dashboard/queue', icon: ListOrdered },
   { name: 'Appointments', href: '/dashboard/appointments', icon: Calendar },
   { name: 'Daily Log', href: '/dashboard/daily-log', icon: BookText },
+  { name: 'Inventory', href: '/dashboard/inventory', icon: Package },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -36,7 +39,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const { data: userData, isLoading: isRoleLoading } = useDoc<{ role: UserRole, name: string }>(userRef);
 
   useEffect(() => {
-    // Only redirect if we are SURE the user is not staff and loading is complete
     if (!isUserLoading && (!user || user.isAnonymous)) {
       router.replace('/login');
     }
@@ -47,7 +49,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     router.push('/login');
   };
 
-  // While Auth or Role is loading, show a professional loading screen
   if (isUserLoading || (user && !user.isAnonymous && isRoleLoading)) {
     return (
       <div className="h-screen w-screen flex items-center justify-center bg-background">
@@ -59,7 +60,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     );
   }
 
-  // Handle case where user is logged in but profile doc is missing after loading finished
   if (user && !user.isAnonymous && !userData && !isRoleLoading) {
     return (
       <div className="h-screen w-screen flex items-center justify-center bg-background p-4">
@@ -67,7 +67,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <AlertCircle className="h-12 w-12 text-destructive mx-auto" />
           <h2 className="text-xl font-bold font-headline">Access Authorization Required</h2>
           <p className="text-muted-foreground text-sm">
-            Authenticated as <strong>{user.email}</strong>, but your staff profile is not active in the database.
+            Authenticated as <strong>{user.email}</strong>, but your staff profile is not active.
           </p>
           <div className="flex flex-col gap-2">
             <Button onClick={() => window.location.reload()} variant="outline">Retry Access</Button>
@@ -78,10 +78,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     );
   }
 
-  // Final guard: if definitely not staff, return nothing while useEffect handles redirect
-  if (!user || user.isAnonymous) {
-    return null;
-  }
+  if (!user || user.isAnonymous) return null;
 
   return (
     <div className="relative min-h-screen">
@@ -94,17 +91,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             | {userData?.name || user?.email}
           </span>
         </div>
-        {/* Buttons removed as requested */}
       </div>
 
       <main className="pb-24">{children}</main>
 
-      <div className="fixed bottom-4 inset-x-0 z-40 flex justify-center">
-        <nav className="flex items-center justify-center h-16 px-6 bg-primary text-primary-foreground rounded-full shadow-lg border border-primary-foreground/10 mx-4">
+      <div className="fixed bottom-4 inset-x-0 z-40 flex justify-center print:hidden">
+        <nav className="flex items-center justify-center h-16 px-6 bg-primary text-primary-foreground rounded-full shadow-lg border border-primary-foreground/10 mx-4 max-w-2xl overflow-x-auto scrollbar-hide">
           <TooltipProvider delayDuration={0}>
-            <div className="flex items-center justify-around gap-8">
+            <div className="flex items-center justify-around gap-4 md:gap-8 min-w-max">
               {navigation.map((item) => {
-                const isActive = pathname === item.href || (item.href === '/dashboard' && pathname.startsWith('/dashboard/records'));
+                const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
                 return (
                   <Tooltip key={item.name}>
                     <TooltipTrigger asChild>

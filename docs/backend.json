@@ -25,7 +25,8 @@
         "avatarUrl": { "type": "string" },
         "contactNumber": { "type": "string" },
         "emergencyContactName": { "type": "string" },
-        "emergencyContactNumber": { "type": "string" }
+        "emergencyContactNumber": { "type": "string" },
+        "lastReason": { "type": "string" }
       },
       "required": ["studentId", "name", "program", "yearLevel"]
     },
@@ -36,13 +37,27 @@
         "studentDocId": { "type": "string" },
         "studentId": { "type": "string" },
         "studentName": { "type": "string" },
+        "program": { "type": "string" },
         "date": { "type": "string", "format": "date" },
         "reason": { "type": "string" },
         "remarks": { "type": "string" },
         "status": { "type": "string", "enum": ["Pending", "Reviewed", "Follow-up Required"] },
         "triageSeverity": { "type": "string" },
-        "aiBrief": { "type": "string" }
+        "aiBrief": { "type": "string" },
+        "queueNumber": { "type": "number" }
       }
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string" },
+        "minThreshold": { "type": "number" }
+      },
+      "required": ["name", "quantity", "unit"]
     },
     "Appointment": {
       "title": "Appointment",
@@ -85,6 +100,14 @@
           "entityName": "ClinicVisit",
           "schema": { "$ref": "#/backend/entities/ClinicVisit" },
           "description": "Logs of clinic visits."
+        }
+      },
+      {
+        "path": "/inventory/{itemId}",
+        "definition": {
+          "entityName": "InventoryItem",
+          "schema": { "$ref": "#/backend/entities/InventoryItem" },
+          "description": "Medicine and supply inventory."
         }
       },
       {

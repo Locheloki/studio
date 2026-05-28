@@ -1,3 +1,4 @@
+
 'use client';
 import {
   collection,
@@ -12,8 +13,9 @@ import {
   setDoc,
   orderBy,
   limit,
+  serverTimestamp,
 } from 'firebase/firestore';
-import type { ClinicVisit, Student, Program, YearLevel, Gender, VisitReason, Appointment } from './types';
+import type { ClinicVisit, Student, Program, YearLevel, Gender, VisitReason, Appointment, InventoryItem } from './types';
 import { format } from 'date-fns';
 import { analyzeSymptoms } from '@/ai/flows/triage-flow';
 
@@ -72,6 +74,15 @@ export async function addClinicVisit(
     });
   }
 
+  // Get next queue number for today
+  const today = format(new Date(), 'yyyy-MM-dd');
+  const queueQuery = query(collection(db, 'clinicVisits'), where('date', '==', today), orderBy('queueNumber', 'desc'), limit(1));
+  const queueSnap = await getDocs(queueQuery);
+  let queueNumber = 1;
+  if (!queueSnap.empty) {
+    queueNumber = (queueSnap.docs[0].data().queueNumber || 0) + 1;
+  }
+
   let triageResult = { severity: 'Low' as const, brief: 'Analyzing...' };
   try {
     triageResult = await analyzeSymptoms({
@@ -89,13 +100,14 @@ export async function addClinicVisit(
     program: visitData.program,
     yearLevel: visitData.yearLevel,
     gender: visitData.gender,
-    date: format(new Date(), 'yyyy-MM-dd'),
+    date: today,
     reason: visitData.reason,
     remarks: visitData.remarks || '',
     status: 'Pending',
     academicYear: '2023-2024',
     triageSeverity: triageResult.severity,
     aiBrief: triageResult.brief,
+    queueNumber,
   };
 
   await addDoc(collection(db, 'clinicVisits'), newVisit);
@@ -112,7 +124,6 @@ export async function bulkUpdateStudents(db: Firestore, studentIds: string[], up
 
 export async function bulkDeleteStudents(db: Firestore, studentIds: string[]) {
   const batch = writeBatch(db);
-  
   for (const studentDocId of studentIds) {
     const studentRef = doc(db, 'students', studentDocId);
     const visitsQuery = query(collection(db, 'clinicVisits'), where('studentDocId', '==', studentDocId));
@@ -120,17 +131,20 @@ export async function bulkDeleteStudents(db: Firestore, studentIds: string[]) {
     visitsSnapshot.forEach(visitDoc => batch.delete(visitDoc.ref));
     batch.delete(studentRef);
   }
-  
   await batch.commit();
 }
 
-export async function bulkReviewVisits(db: Firestore, visitIds: string[], status: 'Reviewed' | 'Follow-up Required') {
-  const batch = writeBatch(db);
-  visitIds.forEach(id => {
-    const ref = doc(db, 'clinicVisits', id);
-    batch.update(ref, { status });
-  });
-  await batch.commit();
+export async function addInventoryItem(db: Firestore, item: Omit<InventoryItem, 'id'>) {
+  await addDoc(collection(db, 'inventory'), item);
+}
+
+export async function updateInventoryItem(db: Firestore, id: string, updates: Partial<InventoryItem>) {
+  const ref = doc(db, 'inventory', id);
+  await updateDoc(ref, updates);
+}
+
+export async function deleteInventoryItem(db: Firestore, id: string) {
+  await deleteDoc(doc(db, 'inventory', id));
 }
 
 export async function scheduleAppointment(db: Firestore, appointment: Omit<Appointment, 'id'>) {

@@ -1,3 +1,4 @@
+
 'use client';
 
 export type UserRole = 'Nurse' | 'Admin' | 'Supervisor';
@@ -51,6 +52,16 @@ export type ClinicVisit = {
   academicYear: string;
   triageSeverity?: TriageSeverity;
   aiBrief?: string;
+  queueNumber?: number;
+};
+
+export type InventoryItem = {
+  id: string;
+  name: string;
+  category: string;
+  quantity: number;
+  unit: string;
+  minThreshold: number;
 };
 
 export type AppointmentStatus = 'Scheduled' | 'Completed' | 'Cancelled';
