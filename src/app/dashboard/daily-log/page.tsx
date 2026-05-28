@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, use } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { collection, query, where } from 'firebase/firestore';
 import { format } from 'date-fns';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
@@ -13,7 +12,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 export default function DailyLogPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
   const resolvedSearchParams = use(searchParams);
   const firestore = useFirestore();
-  const selectedDate = (resolvedSearchParams.date as string) || format(new Date(), 'yyyy-MM-dd');
+  const dateParam = resolvedSearchParams.date;
+  const selectedDate = (typeof dateParam === 'string' ? dateParam : undefined) || format(new Date(), 'yyyy-MM-dd');
 
   const visitsQuery = useMemoFirebase(
     () =>
@@ -66,7 +66,12 @@ export default function DailyLogPage({ searchParams }: { searchParams: Promise<{
             </div>
         </div>
       )}
-      {error && <p className="text-destructive">Error loading data: {error.message}</p>}
+      {error && (
+        <div className="p-4 bg-destructive/10 text-destructive rounded-lg border border-destructive/20">
+          <p className="font-bold">Access Denied or Connection Error</p>
+          <p className="text-sm">{error.message}</p>
+        </div>
+      )}
       {!isLoading && !error && (
         <DailyLogClient visits={sortedVisits || []} selectedDate={selectedDate} />
       )}

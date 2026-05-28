@@ -1,4 +1,3 @@
-
 'use client';
 import { use } from 'react';
 import type { Program, YearLevel, Gender, VisitReason } from '@/lib/types';
@@ -13,11 +12,17 @@ export default function RecordsPage({ searchParams }: { searchParams: Promise<{ 
   const resolvedSearchParams = use(searchParams);
   const firestore = useFirestore();
 
-  const queryString = (resolvedSearchParams.query as string) || '';
-  const program = resolvedSearchParams.program as Program | null;
-  const yearLevel = resolvedSearchParams.yearLevel as YearLevel | null;
-  const gender = resolvedSearchParams.gender as Gender | null;
-  const reason = resolvedSearchParams.reason as VisitReason | null;
+  const queryParam = resolvedSearchParams.query;
+  const programParam = resolvedSearchParams.program;
+  const yearLevelParam = resolvedSearchParams.yearLevel;
+  const genderParam = resolvedSearchParams.gender;
+  const reasonParam = resolvedSearchParams.reason;
+
+  const queryString = (typeof queryParam === 'string' ? queryParam : '');
+  const program = (typeof programParam === 'string' ? programParam : null) as Program | null;
+  const yearLevel = (typeof yearLevelParam === 'string' ? yearLevelParam : null) as YearLevel | null;
+  const gender = (typeof genderParam === 'string' ? genderParam : null) as Gender | null;
+  const reason = (typeof reasonParam === 'string' ? reasonParam : null) as VisitReason | null;
 
   // Fetch Students for the directory
   const studentsQuery = useMemoFirebase(() => {
@@ -56,7 +61,12 @@ export default function RecordsPage({ searchParams }: { searchParams: Promise<{ 
         </div>
       ) : (
         <>
-          {studentsError && <p className="text-destructive">Error: {studentsError.message}</p>}
+          {studentsError && (
+            <div className="p-4 mb-6 bg-destructive/10 text-destructive rounded-lg border border-destructive/20">
+              <p className="font-bold">Permission Error</p>
+              <p className="text-sm">{studentsError.message}</p>
+            </div>
+          )}
           <RecordsClient students={(students as (Student & { id: string })[]) || []} />
         </>
       )}

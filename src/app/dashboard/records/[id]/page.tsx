@@ -1,5 +1,4 @@
 'use client';
-import { useParams } from 'next/navigation';
 import { useEffect, useMemo, use } from 'react';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
@@ -66,7 +65,6 @@ function StudentProfileForm({ student, studentDocId }: { student: Student & { id
       await updateStudentDetails(firestore, studentDocId, data);
       toast({ title: 'Success', description: 'Student details updated successfully.' });
     } catch (error: any) {
-      console.error('Failed to update student details:', error);
       toast({
         variant: 'destructive',
         title: 'Update Failed',
@@ -200,12 +198,13 @@ export default function StudentDetailsPage({ params }: { params: Promise<{ id: s
       )}
 
       {error && (
-        <Card>
+        <Card className="border-destructive/20 bg-destructive/5">
             <CardHeader>
-                <CardTitle className="text-destructive">Error</CardTitle>
+                <CardTitle className="text-destructive">Access Restricted</CardTitle>
             </CardHeader>
             <CardContent>
-                <p>Failed to load student data: {error.message}</p>
+                <p className="text-sm">You do not have permission to view this clinical record. Please ensure you are logged in as staff.</p>
+                <p className="text-[10px] text-muted-foreground mt-2">{error.message}</p>
             </CardContent>
         </Card>
       )}
@@ -217,7 +216,6 @@ export default function StudentDetailsPage({ params }: { params: Promise<{ id: s
                 <CardHeader>
                     <div className="flex items-center gap-4">
                         <Avatar className="h-16 w-16">
-                            <AvatarImage src={student.avatarUrl} alt={student.name} />
                             <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
                         </Avatar>
                         <div>

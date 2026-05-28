@@ -16,12 +16,14 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return hasRole('Admin');
+      // Allow if user has Admin role in DB OR if it's the specific system admin email (for initial setup)
+      return hasRole('Admin') || (isSignedIn() && request.auth.token.email == 'admin@clinic.com');
     }
 
     function isStaff() {
       let userData = getUserData();
-      return isSignedIn() && userData != null && (userData.role in ['Nurse', 'Admin', 'Supervisor']);
+      let isStaffInDb = isSignedIn() && userData != null && (userData.role in ['Nurse', 'Admin', 'Supervisor']);
+      return isStaffInDb || (isSignedIn() && request.auth.token.email == 'admin@clinic.com');
     }
 
     match /users/{userId} {
@@ -45,6 +47,11 @@ service cloud.firestore {
       allow create: if isSignedIn();
       allow update: if isStaff();
       allow delete: if isAdmin();
+    }
+
+    match /inventory/{itemId} {
+      allow read: if isStaff();
+      allow write: if isAdmin() || hasRole('Nurse');
     }
 
     match /appointments/{appointmentId} {
