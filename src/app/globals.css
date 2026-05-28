@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    /* Light Mode - Clean Clinical Theme */
+    /* Original Clinical Light Mode */
     --background: 0 0% 100%;
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
@@ -34,7 +34,7 @@
   }
 
   .dark {
-    /* Dark Mode - Deep Midnight Blue Base */
+    /* Midnight Blue Dark Mode */
     --background: 222 47% 7%;
     --foreground: 210 40% 98%;
     --card: 222 47% 10%;
