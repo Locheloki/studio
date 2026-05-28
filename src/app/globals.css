@@ -4,13 +4,13 @@
 
 @layer base {
   :root {
-    --background: 210 60% 92%; /* Distinct Soft Light Blue */
+    --background: 210 60% 94%; /* Soft Light Blue from image */
     --foreground: 222.2 84% 4.9%;
-    --card: 210 60% 94%;
+    --card: 210 60% 96%;
     --card-foreground: 222.2 84% 4.9%;
-    --popover: 210 60% 94%;
+    --popover: 210 60% 96%;
     --popover-foreground: 222.2 84% 4.9%;
-    --primary: 222 47% 31%; /* Sophisticated Navy Blue */
+    --primary: 222 47% 31%; /* Sophisticated Navy Blue from image */
     --primary-foreground: 210 40% 98%;
     --secondary: 210 40% 88%;
     --secondary-foreground: 222.2 47.4% 11.2%;

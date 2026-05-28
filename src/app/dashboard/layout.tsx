@@ -93,7 +93,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <main className="pb-24">{children}</main>
 
       <div className="fixed bottom-4 inset-x-0 z-40 flex justify-center print:hidden">
-        <nav className="flex items-center justify-center h-16 px-6 bg-slate-950 text-white rounded-full shadow-2xl border border-white/10 mx-4 max-w-2xl overflow-x-auto scrollbar-hide">
+        <nav className="flex items-center justify-center h-16 px-6 bg-primary text-primary-foreground rounded-full shadow-2xl border border-white/10 mx-4 max-w-2xl overflow-x-auto scrollbar-hide">
           <TooltipProvider delayDuration={0}>
             <div className="flex items-center justify-around gap-4 md:gap-8 min-w-max">
               {navigation.map((item) => {
