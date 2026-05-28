@@ -2,95 +2,51 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: Arial, Helvetica, sans-serif;
-}
-
 @layer base {
   :root {
-    --background: 208 48% 89%;
-    --foreground: 207 100% 15%;
-    --card: 0 0% 100%;
-    --card-foreground: 207 100% 15%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 207 100% 15%;
-    --primary: 207 100% 15%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 208 48% 85%;
-    --secondary-foreground: 207 100% 15%;
-    --muted: 208 48% 85%;
-    --muted-foreground: 207 30% 40%;
-    --accent: 208 48% 80%;
-    --accent-foreground: 207 100% 15%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 208 48% 80%;
-    --input: 0 0% 100%;
-    --ring: 207 100% 15%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
-    --sidebar-background: 207 100% 15%;
-    --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 208 48% 89%;
-    --sidebar-primary-foreground: 207 100% 15%;
-    --sidebar-accent: 207 100% 25%;
-    --sidebar-accent-foreground: 0 0% 98%;
-    --sidebar-border: 207 100% 25%;
-    --sidebar-ring: 208 48% 89%;
+    /* Deep Midnight Blue Base */
+    --background: 222 47% 7%;
+    --foreground: 210 40% 98%;
 
-    /* FullCalendar Custom Properties */
-    --fc-border-color: hsl(var(--border));
-    --fc-today-bg-color: hsl(var(--accent) / 0.5);
-    --fc-daygrid-event-dot-width: 8px;
-    --fc-list-event-dot-width: 8px;
-    --fc-event-border-color: hsl(var(--primary));
-    --fc-event-bg-color: hsl(var(--primary));
-    --fc-event-text-color: hsl(var(--primary-foreground));
-  }
-  .dark {
-    --background: 207 100% 15%;
-    --foreground: 0 0% 98%;
-    --card: 207 100% 18%;
-    --card-foreground: 0 0% 98%;
-    --popover: 207 100% 18%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 207 100% 15%;
-    --secondary: 207 100% 25%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 207 100% 25%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 207 100% 30%;
-    --accent-foreground: 0 0% 98%;
+    --card: 222 47% 10%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222 47% 10%;
+    --popover-foreground: 210 40% 98%;
+
+    /* Clinical Vibrant Blue */
+    --primary: 217 91% 60%;
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 222 47% 18%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 222 47% 15%;
+    --muted-foreground: 215 20% 65%;
+
+    /* Subtle Accents */
+    --accent: 217 91% 20%;
+    --accent-foreground: 210 40% 98%;
+
     --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 207 100% 25%;
-    --input: 207 100% 20%;
-    --ring: 208 48% 89%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
-    --sidebar-background: 207 100% 15%;
-    --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 208 48% 89%;
-    --sidebar-primary-foreground: 207 100% 15%;
-    --sidebar-accent: 207 100% 25%;
-    --sidebar-accent-foreground: 0 0% 98%;
-    --sidebar-border: 207 100% 25%;
-    --sidebar-ring: 208 48% 89%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 222 47% 18%;
+    --input: 222 47% 15%;
+    --ring: 217 91% 60%;
+
+    --radius: 0.75rem;
+
+    /* Charts */
+    --chart-1: 217 91% 60%;
+    --chart-2: 213 94% 68%;
+    --chart-3: 210 40% 96%;
+    --chart-4: 217 91% 40%;
+    --chart-5: 222 47% 30%;
 
     /* FullCalendar Custom Properties */
     --fc-border-color: hsl(var(--border));
-    --fc-today-bg-color: hsl(var(--accent) / 0.5);
-    --fc-daygrid-event-dot-width: 8px;
-    --fc-list-event-dot-width: 8px;
-    --fc-event-border-color: hsl(var(--primary));
+    --fc-today-bg-color: hsl(var(--primary) / 0.15);
     --fc-event-bg-color: hsl(var(--primary));
     --fc-event-text-color: hsl(var(--primary-foreground));
   }
@@ -101,21 +57,28 @@ body {
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-body antialiased;
+  }
+  
+  /* FullCalendar Styling Overrides for Dark Mode */
+  .fc-theme-standard td, .fc-theme-standard th {
+    @apply border-border;
   }
   .fc-button {
-    @apply bg-secondary text-secondary-foreground hover:bg-secondary/80 inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 h-9 px-3;
-  }
-  .fc-button:disabled {
-      @apply opacity-50;
+    @apply bg-secondary text-secondary-foreground hover:bg-secondary/80 border-none !important;
   }
   .fc-toolbar-title {
-      @apply font-headline text-lg;
+    @apply font-headline text-xl font-bold;
   }
-  .fc .fc-toolbar.fc-header-toolbar {
-    @apply flex-col gap-4 sm:flex-row mb-4;
+  .fc-daygrid-day-number {
+    @apply p-2 text-xs font-medium text-muted-foreground;
   }
-  .fc .fc-daygrid-day-number {
-      @apply p-2;
+  .fc-day-today {
+    @apply bg-primary/10 !important;
   }
+}
+
+/* Custom Headline Font Usage */
+.font-headline {
+  font-family: 'Space Grotesk', sans-serif;
 }
