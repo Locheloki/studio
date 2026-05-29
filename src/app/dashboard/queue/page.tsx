@@ -1,19 +1,24 @@
-
 'use client';
 
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where, orderBy } from 'firebase/firestore';
+import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc } from '@/firebase';
+import { collection, query, where, orderBy, doc } from 'firebase/firestore';
 import { format } from 'date-fns';
-import type { ClinicVisit } from '@/lib/types';
+import type { ClinicVisit, TriageSeverity, UserRole } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Users, ArrowRight, UserCheck } from 'lucide-react';
+import { Loader2, Users, ArrowRight, UserCheck, Activity } from 'lucide-react';
 import { updateDocumentNonBlocking } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function QueuePage() {
   const firestore = useFirestore();
+  const { user } = useUser();
   const today = format(new Date(), 'yyyy-MM-dd');
+
+  const userRef = useMemoFirebase(() => user && !user.isAnonymous ? doc(firestore, 'users', user.uid) : null, [firestore, user]);
+  const { data: userData } = useDoc<{ role: UserRole }>(userRef);
+
+  const canEdit = userData?.role === 'Admin' || userData?.role === 'Nurse';
 
   const queueQuery = useMemoFirebase(() => 
     firestore ? query(
@@ -30,6 +35,12 @@ export default function QueuePage() {
     if (!firestore) return;
     const ref = doc(firestore, 'clinicVisits', visitId);
     updateDocumentNonBlocking(ref, { status: 'Reviewed' });
+  };
+
+  const updateSeverity = (visitId: string, severity: TriageSeverity) => {
+    if (!firestore) return;
+    const ref = doc(firestore, 'clinicVisits', visitId);
+    updateDocumentNonBlocking(ref, { triageSeverity: severity });
   };
 
   const currentPatient = queue?.[0];
@@ -54,7 +65,28 @@ export default function QueuePage() {
                         </div>
                         <div className="flex flex-col items-end">
                             <span className="text-7xl font-black font-headline">#{currentPatient.queueNumber}</span>
-                            <Badge className="bg-white text-primary hover:bg-white">{currentPatient.triageSeverity} Urgency</Badge>
+                            <div className="mt-2 flex flex-col items-end gap-2">
+                              {canEdit ? (
+                                <div className="flex items-center gap-2 bg-white/10 p-2 rounded-lg backdrop-blur-sm">
+                                  <span className="text-[10px] uppercase font-bold opacity-70">Adjust Severity:</span>
+                                  <Select 
+                                    value={currentPatient.triageSeverity || 'Low'} 
+                                    onValueChange={(v) => updateSeverity(currentPatient.id, v as TriageSeverity)}
+                                  >
+                                    <SelectTrigger className="h-8 w-[120px] bg-white text-primary font-bold border-none">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="Low">Low</SelectItem>
+                                      <SelectItem value="Medium">Medium</SelectItem>
+                                      <SelectItem value="High">High</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                              ) : (
+                                <Badge className="bg-white text-primary hover:bg-white">{currentPatient.triageSeverity} Urgency</Badge>
+                              )}
+                            </div>
                         </div>
                     </div>
                 ) : (
@@ -64,14 +96,20 @@ export default function QueuePage() {
                 )}
             </div>
             {currentPatient && (
-                <CardContent className="p-6 bg-accent/50 flex items-center justify-between border-t border-primary/10">
-                    <div className="space-y-1">
+                <CardContent className="p-6 bg-accent/50 flex flex-col md:flex-row items-center justify-between gap-6 border-t border-primary/10">
+                    <div className="space-y-1 flex-1">
                         <p className="text-xs font-bold text-muted-foreground uppercase">Symptoms Reported</p>
-                        <p className="text-sm italic">{currentPatient.remarks || 'No remarks provided'}</p>
+                        <p className="text-sm italic">"{currentPatient.remarks || 'No remarks provided'}"</p>
+                        {currentPatient.aiBrief && (
+                          <div className="flex items-center gap-2 text-[11px] text-primary/70 mt-2 font-medium">
+                            <BrainCircuit className="h-3.5 w-3.5" />
+                            <span>AI Insight: {currentPatient.aiBrief}</span>
+                          </div>
+                        )}
                     </div>
                     <button 
                         onClick={() => handleServe(currentPatient.id)}
-                        className="bg-primary text-primary-foreground h-12 px-6 rounded-full font-bold flex items-center gap-2 hover:scale-105 transition-transform"
+                        className="bg-primary text-primary-foreground h-14 px-8 rounded-full font-bold flex items-center gap-2 hover:scale-105 transition-transform shadow-lg shrink-0 w-full md:w-auto justify-center"
                     >
                         Mark as Seen <UserCheck className="h-5 w-5" />
                     </button>
@@ -92,18 +130,36 @@ export default function QueuePage() {
                 ) : waitingPatients.length ? (
                     <div className="divide-y">
                         {waitingPatients.map(p => (
-                            <div key={p.id} className="p-4 flex items-center justify-between hover:bg-accent/30 transition-colors">
+                            <div key={p.id} className="p-4 flex items-center justify-between hover:bg-accent/30 transition-colors group">
                                 <div className="space-y-1">
                                     <p className="font-bold text-sm">#{p.queueNumber} - {p.studentName}</p>
                                     <p className="text-[10px] text-muted-foreground">{p.program}</p>
                                 </div>
-                                <Badge variant="outline" className="text-[10px]">{p.triageSeverity}</Badge>
+                                <div className="flex flex-col items-end gap-1">
+                                  {canEdit ? (
+                                     <Select 
+                                      value={p.triageSeverity || 'Low'} 
+                                      onValueChange={(v) => updateSeverity(p.id, v as TriageSeverity)}
+                                    >
+                                      <SelectTrigger className="h-7 w-[90px] text-[10px] font-bold">
+                                        <SelectValue />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        <SelectItem value="Low">Low</SelectItem>
+                                        <SelectItem value="Medium">Medium</SelectItem>
+                                        <SelectItem value="High">High</SelectItem>
+                                      </SelectContent>
+                                    </Select>
+                                  ) : (
+                                    <Badge variant="outline" className="text-[10px]">{p.triageSeverity}</Badge>
+                                  )}
+                                </div>
                             </div>
                         ))}
                     </div>
                 ) : (
-                    <div className="py-24 text-center text-muted-foreground">
-                        <p className="text-xs italic">Queue is currently empty</p>
+                    <div className="py-24 text-center text-muted-foreground px-4">
+                        <p className="text-xs italic">Queue is currently empty. New check-ins from the lobby will appear here in real-time.</p>
                     </div>
                 )}
             </CardContent>
@@ -112,7 +168,7 @@ export default function QueuePage() {
 
       <div className="p-4 bg-muted rounded-xl border border-dashed text-center print:hidden">
         <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Public View Tip</p>
-        <p className="text-xs mt-1">Open this page on a large monitor in the clinic lobby for students to see.</p>
+        <p className="text-xs mt-1">Open this page on a large monitor in the clinic lobby for students to see their status.</p>
       </div>
     </div>
   );

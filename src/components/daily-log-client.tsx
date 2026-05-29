@@ -6,8 +6,9 @@ import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import { type DateClickArg } from '@fullcalendar/core';
+import { doc } from 'firebase/firestore';
 
-import type { ClinicVisit } from '@/lib/types';
+import type { ClinicVisit, UserRole, TriageSeverity } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Table,
@@ -25,6 +26,8 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { BrainCircuit } from 'lucide-react';
+import { useUser, useFirestore, useDoc, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface DailyLogClientProps {
   visits: ClinicVisit[];
@@ -34,9 +37,22 @@ interface DailyLogClientProps {
 export function DailyLogClient({ visits, selectedDate }: DailyLogClientProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const firestore = useFirestore();
+  const { user } = useUser();
+
+  const userRef = useMemoFirebase(() => user && !user.isAnonymous ? doc(firestore, 'users', user.uid) : null, [firestore, user]);
+  const { data: userData } = useDoc<{ role: UserRole }>(userRef);
+
+  const canEdit = userData?.role === 'Admin' || userData?.role === 'Nurse';
 
   const handleDateClick = (arg: DateClickArg) => {
     router.push(`${pathname}?date=${arg.dateStr}`);
+  };
+
+  const updateSeverity = (visitId: string, severity: TriageSeverity) => {
+    if (!firestore) return;
+    const ref = doc(firestore, 'clinicVisits', visitId);
+    updateDocumentNonBlocking(ref, { triageSeverity: severity });
   };
 
   const displayDate = new Date(selectedDate + 'T00:00:00');
@@ -109,9 +125,25 @@ export function DailyLogClient({ visits, selectedDate }: DailyLogClientProps) {
                         {visit.studentName}
                       </TableCell>
                       <TableCell>
-                        <Badge variant={getSeverityVariant(visit.triageSeverity)}>
-                          {visit.triageSeverity || 'Low'}
-                        </Badge>
+                        {canEdit ? (
+                          <Select 
+                            value={visit.triageSeverity || 'Low'} 
+                            onValueChange={(v) => updateSeverity(visit.id, v as TriageSeverity)}
+                          >
+                            <SelectTrigger className="h-8 w-[100px] text-xs">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="Low">Low</SelectItem>
+                              <SelectItem value="Medium">Medium</SelectItem>
+                              <SelectItem value="High">High</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        ) : (
+                          <Badge variant={getSeverityVariant(visit.triageSeverity)}>
+                            {visit.triageSeverity || 'Low'}
+                          </Badge>
+                        )}
                       </TableCell>
                       <TableCell>{visit.reason}</TableCell>
                       <TableCell>
