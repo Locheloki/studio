@@ -10,9 +10,6 @@ import {
   writeBatch,
   updateDoc,
   setDoc,
-  orderBy,
-  limit,
-  deleteDoc,
 } from 'firebase/firestore';
 import type { ClinicVisit, Student, Program, YearLevel, Gender, VisitReason, Appointment, InventoryItem } from './types';
 import { format } from 'date-fns';
@@ -43,12 +40,10 @@ export async function addClinicVisit(
   let finalStudentData: any;
 
   if (querySnapshot.empty) {
-    // If they claimed to be returning but weren't found, throw an error
     if (visitData.isReturning) {
-      throw new Error("Student ID not found. Please register as a new patient by toggling off 'Returning Patient'.");
+      throw new Error("Student ID not found in Universidad de Dagupan database.");
     }
 
-    // New patient registration
     const newStudentRef = doc(collection(db, 'students'));
     studentDocId = newStudentRef.id;
 
@@ -67,12 +62,10 @@ export async function addClinicVisit(
     await setDoc(newStudentRef, newStudent);
     finalStudentData = newStudent;
   } else {
-    // Found existing student
     const studentDoc = querySnapshot.docs[0];
     studentDocId = studentDoc.id;
     finalStudentData = studentDoc.data();
 
-    // If they aren't marked as returning, it means they filled the full form; update their records.
     if (!visitData.isReturning) {
       const updates: any = {
         name: visitData.name || finalStudentData.name,
@@ -92,14 +85,14 @@ export async function addClinicVisit(
 
   const today = format(new Date(), 'yyyy-MM-dd');
   
-  let triageResult = { severity: 'Low' as const, brief: 'Analyzing...' };
+  let triageResult = { severity: 'Low' as const, brief: 'Analyzing symptoms...' };
   try {
     triageResult = await analyzeSymptoms({
       reason: visitData.reason,
-      remarks: visitData.remarks || 'No specific remarks provided.',
+      remarks: visitData.remarks || 'No remarks provided.',
     });
   } catch (err) {
-    triageResult = { severity: 'Low', brief: 'Triage unavailable.' };
+    triageResult = { severity: 'Low', brief: 'AI Triage unavailable.' };
   }
 
   const newVisit: Omit<ClinicVisit, 'id'> = {
