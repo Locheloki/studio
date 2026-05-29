@@ -53,8 +53,8 @@ export default function Home() {
             <div className="mx-auto bg-primary/10 w-20 h-20 rounded-2xl flex items-center justify-center mb-4 border border-primary/20">
                <Calendar className="h-10 w-10 text-primary" />
             </div>
-            <CardTitle className="font-headline text-3xl font-black tracking-tight">Clinic Visit Log</CardTitle>
-            <CardDescription className="text-muted-foreground">Universidad de Dagupan Health Hub</CardDescription>
+            <CardTitle className="font-headline text-3xl font-black tracking-tight text-primary">Clinic Visit Log</CardTitle>
+            <CardDescription className="text-muted-foreground italic">Universidad de Dagupan Health Hub</CardDescription>
           </CardHeader>
           <CardContent className="pt-8">
             <StudentEntryForm onIdChange={setStudentId} />
