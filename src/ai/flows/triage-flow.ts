@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview AI Triage Flow for the CPR | Health Hub.
+ * @fileOverview AI Triage Flow for the Universidad de Dagupan Health Hub.
  * Analyzes student symptoms to provide severity levels and a brief summary for the nurse.
  */
 
@@ -23,16 +23,40 @@ const triagePrompt = ai.definePrompt({
   name: 'triagePrompt',
   input: { schema: TriageInputSchema },
   output: { schema: TriageOutputSchema },
-  prompt: `You are a medical triage assistant in a university clinic.
-Based on the student's reported reason and remarks, determine the triage severity (Low, Medium, or High) and provide a very concise one-sentence summary for the nurse.
+  prompt: `You are a medical triage assistant for Universidad de Dagupan. 
+Your goal is to evaluate student reports and determine medical urgency.
 
+Input:
 Reason: {{{reason}}}
 Remarks: {{{remarks}}}
 
-Severity Guidelines:
-- High: Severe pain, potential fractures, difficulty breathing, high fever with rash, head injuries, fainting.
-- Medium: Moderate pain, persistent vomiting, minor sprains, known chronic issues acting up, mild allergies.
-- Low: Common cold symptoms, routine checkups, minor scratches, medication requests, follow-ups.`,
+Severity Assessment Guidelines:
+- HIGH: 
+  * Any mention of "Fracture", "Broken bone", "Dislocation", or severe physical trauma.
+  * Chest pain, difficulty breathing, or shortness of breath.
+  * Head injuries with confusion, loss of consciousness, or dizziness.
+  * Heavy bleeding that won't stop.
+  * High fever (>39°C) or suspected infectious rash.
+  * Fainting or seizure.
+
+- MEDIUM:
+  * Persistent vomiting or diarrhea.
+  * Moderate pain (sprains, strains, deep cuts needing stitches).
+  * Flare-ups of known chronic conditions (e.g., Asthma without distress).
+  * Mild allergic reactions without airway swelling.
+  * Moderate fever/flu symptoms.
+
+- LOW:
+  * Routine follow-ups or checkups.
+  * Medication requests or vitamin refills.
+  * Minor scratches, bruises, or small cuts.
+  * Common cold symptoms (cough, mild sore throat).
+  * Medical certificate requests for non-urgent absences.
+
+OUTPUT INSTRUCTIONS:
+1. Assign the appropriate severity based strictly on the guidelines.
+2. Provide a professional, concise 1-sentence summary for the nurse.
+3. If the remarks contain keywords like "fracture", "broken", or "cannot move limb", ALWAYS set severity to HIGH.`,
 });
 
 export async function analyzeSymptoms(input: TriageInput): Promise<TriageOutput> {
