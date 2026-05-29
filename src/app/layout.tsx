@@ -8,7 +8,7 @@ import { ThemeProvider } from '@/components/theme-provider';
 
 export const metadata: Metadata = {
   title: 'CPR | Health Hub',
-  description: 'A modern clinic visit logging system for University of Dagupan.',
+  description: 'A modern clinic visit logging system for Universidad de Dagupan.',
 };
 
 export default function RootLayout({

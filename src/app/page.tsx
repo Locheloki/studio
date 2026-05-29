@@ -54,7 +54,7 @@ export default function Home() {
                <Calendar className="h-10 w-10 text-primary" />
             </div>
             <CardTitle className="font-headline text-3xl font-black tracking-tight">Clinic Visit Log</CardTitle>
-            <CardDescription className="text-muted-foreground">University of Dagupan Health Hub</CardDescription>
+            <CardDescription className="text-muted-foreground">Universidad de Dagupan Health Hub</CardDescription>
           </CardHeader>
           <CardContent className="pt-8">
             <StudentEntryForm onIdChange={setStudentId} />

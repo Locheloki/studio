@@ -1,6 +1,6 @@
 # CPR | Health Hub
 
-A modern clinic visit logging system for the University of Dagupan, built with Next.js, Firebase, and ShadCN UI.
+A modern clinic visit logging system for the Universidad de Dagupan, built with Next.js, Firebase, and ShadCN UI.
 
 ## 🚀 Deployment to GitHub
 
