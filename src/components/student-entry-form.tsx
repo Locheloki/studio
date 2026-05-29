@@ -38,28 +38,35 @@ import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 import { Separator } from './ui/separator';
 
 const VisitSchema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters.'),
   studentId: z.string().min(5, 'Student ID must be at least 5 characters.'),
-  program: z.enum(programs, {
-    errorMap: () => ({ message: 'Please select a program.' }),
-  }),
-  yearLevel: z.enum(yearLevels, {
-    errorMap: () => ({ message: 'Please select a year level.' }),
-  }),
-  gender: z.enum(genders, {
-    errorMap: () => ({ message: 'Please select a gender.' }),
-  }),
   reason: z.enum(visitReasons, {
     errorMap: () => ({ message: 'Please select a reason for your visit.' }),
   }),
   remarks: z.string().optional(),
   isReturning: z.boolean().default(false),
+  // These fields are only required if isReturning is false
+  name: z.string().optional(),
+  program: z.enum(programs).optional(),
+  yearLevel: z.enum(yearLevels).optional(),
+  gender: z.enum(genders).optional(),
   contactNumber: z.string().optional(),
   address: z.string().optional(),
   emergencyContactName: z.string().optional(),
   emergencyContactNumber: z.string().optional(),
 }).superRefine((data, ctx) => {
   if (!data.isReturning) {
+    if (!data.name || data.name.length < 2) {
+      ctx.addIssue({ code: 'custom', message: 'Name is required.', path: ['name'] });
+    }
+    if (!data.program) {
+      ctx.addIssue({ code: 'custom', message: 'Please select a program.', path: ['program'] });
+    }
+    if (!data.yearLevel) {
+      ctx.addIssue({ code: 'custom', message: 'Please select a year level.', path: ['yearLevel'] });
+    }
+    if (!data.gender) {
+      ctx.addIssue({ code: 'custom', message: 'Please select a gender.', path: ['gender'] });
+    }
     if (!data.contactNumber || data.contactNumber.length < 7) {
       ctx.addIssue({ code: 'custom', message: 'Contact number is required.', path: ['contactNumber'] });
     }
@@ -92,14 +99,14 @@ export function StudentEntryForm({ onIdChange }: { onIdChange?: (id: string) => 
   const form = useForm<VisitFormData>({
     resolver: zodResolver(VisitSchema),
     defaultValues: {
-      name: '',
       studentId: '',
-      program: undefined,
-      yearLevel: undefined,
-      gender: undefined,
       reason: undefined,
       remarks: '',
       isReturning: false,
+      name: '',
+      program: undefined,
+      yearLevel: undefined,
+      gender: undefined,
       contactNumber: '',
       address: '',
       emergencyContactName: '',
@@ -125,15 +132,16 @@ export function StudentEntryForm({ onIdChange }: { onIdChange?: (id: string) => 
       return;
     }
     try {
-      await addClinicVisit(firestore, data);
+      // Cast data to expected type for addClinicVisit as Zod refine handles the logic but not the TS type perfectly
+      await addClinicVisit(firestore, data as any);
       toast({ title: 'Success!', description: 'Your clinic visit has been successfully logged.' });
       form.reset({
         ...form.getValues(),
         remarks: '',
         reason: undefined,
       });
-    } catch (error) {
-      toast({ variant: 'destructive', title: 'Error', description: 'Failed to log your visit.' });
+    } catch (error: any) {
+      toast({ variant: 'destructive', title: 'Error', description: error.message || 'Failed to log your visit.' });
     }
   };
 
@@ -147,7 +155,7 @@ export function StudentEntryForm({ onIdChange }: { onIdChange?: (id: string) => 
               Returning Patient?
             </FormLabel>
             <FormDescription className="text-xs">
-              Skip redundant contact info if you've visited before.
+              Only provide your Student ID if you have a clinical record.
             </FormDescription>
           </div>
           <FormField
@@ -158,7 +166,13 @@ export function StudentEntryForm({ onIdChange }: { onIdChange?: (id: string) => 
                 <FormControl>
                   <Switch
                     checked={field.value}
-                    onCheckedChange={field.onChange}
+                    onCheckedChange={(val) => {
+                      field.onChange(val);
+                      if (val) {
+                        // Clear optional fields when switching to returning mode
+                        form.clearErrors();
+                      }
+                    }}
                   />
                 </FormControl>
               </FormItem>
@@ -168,82 +182,87 @@ export function StudentEntryForm({ onIdChange }: { onIdChange?: (id: string) => 
 
         <div className="space-y-4">
           <h3 className="font-headline font-bold text-lg flex items-center gap-2">
-            Personal Information
+            Student Identification
           </h3>
           <FormField
             control={form.control}
-            name="name"
+            name="studentId"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Full Name</FormLabel>
-                <FormControl><Input placeholder="Juan Dela Cruz" {...field} /></FormControl>
+                <FormLabel>Student ID Number</FormLabel>
+                <FormControl><Input placeholder="2024-0001" {...field} /></FormControl>
+                <FormDescription className="text-[10px]">Your official university ID number.</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
           />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <FormField
-              control={form.control}
-              name="studentId"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Student ID</FormLabel>
-                  <FormControl><Input placeholder="2024-0001" {...field} /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="gender"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Gender</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl><SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl>
-                    <SelectContent>{genders.map((g) => (<SelectItem key={g} value={g}>{g}</SelectItem>))}</SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <FormField
-              control={form.control}
-              name="program"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Program</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl><SelectTrigger><SelectValue placeholder="Select program" /></SelectTrigger></FormControl>
-                    <SelectContent>{programs.map((p) => (<SelectItem key={p} value={p}>{p}</SelectItem>))}</SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="yearLevel"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Year Level</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl><SelectTrigger><SelectValue placeholder="Select year level" /></SelectTrigger></FormControl>
-                    <SelectContent>{yearLevels.map((y) => (<SelectItem key={y} value={y}>{y}</SelectItem>))}</SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
         </div>
 
         {!isReturning && (
-          <>
+          <div className="space-y-6 animate-in fade-in slide-in-from-top-2 duration-300">
             <Separator />
-            <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
+            <div className="space-y-4">
+              <h3 className="font-headline font-bold text-lg">Personal Information</h3>
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Full Name</FormLabel>
+                    <FormControl><Input placeholder="Juan Dela Cruz" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
+                  control={form.control}
+                  name="gender"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Gender</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl><SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl>
+                        <SelectContent>{genders.map((g) => (<SelectItem key={g} value={g}>{g}</SelectItem>))}</SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="program"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Program</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl><SelectTrigger><SelectValue placeholder="Select program" /></SelectTrigger></FormControl>
+                        <SelectContent>{programs.map((p) => (<SelectItem key={p} value={p}>{p}</SelectItem>))}</SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <FormField
+                control={form.control}
+                name="yearLevel"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Year Level</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl><SelectTrigger><SelectValue placeholder="Select year level" /></SelectTrigger></FormControl>
+                      <SelectContent>{yearLevels.map((y) => (<SelectItem key={y} value={y}>{y}</SelectItem>))}</SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <Separator />
+
+            <div className="space-y-4">
               <h3 className="font-headline font-bold text-lg flex items-center gap-2">
                 Contact & Address
               </h3>
@@ -273,7 +292,7 @@ export function StudentEntryForm({ onIdChange }: { onIdChange?: (id: string) => 
 
             <Separator />
 
-            <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
+            <div className="space-y-4">
               <h3 className="font-headline font-bold text-lg flex items-center gap-2">
                 Emergency Contact
               </h3>
@@ -302,7 +321,7 @@ export function StudentEntryForm({ onIdChange }: { onIdChange?: (id: string) => 
                 />
               </div>
             </div>
-          </>
+          </div>
         )}
 
         <Separator />
@@ -338,7 +357,7 @@ export function StudentEntryForm({ onIdChange }: { onIdChange?: (id: string) => 
 
         <Button type="submit" disabled={form.formState.isSubmitting} className="w-full h-12 text-lg">
           {form.formState.isSubmitting && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}
-          {isReturning ? 'Welcome Back - Log Visit' : 'Log My Visit'}
+          {isReturning ? 'Verify & Log Visit' : 'Register & Log My Visit'}
         </Button>
       </form>
     </Form>

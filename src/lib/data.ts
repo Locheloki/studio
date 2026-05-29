@@ -1,4 +1,3 @@
-
 'use client';
 import {
   collection,
@@ -22,13 +21,14 @@ import { analyzeSymptoms } from '@/ai/flows/triage-flow';
 export async function addClinicVisit(
   db: Firestore,
   visitData: {
-    name: string;
+    isReturning: boolean;
     studentId: string;
-    program: Program;
-    yearLevel: YearLevel;
-    gender: Gender;
     reason: VisitReason;
     remarks?: string;
+    name?: string;
+    program?: Program;
+    yearLevel?: YearLevel;
+    gender?: Gender;
     contactNumber?: string;
     address?: string;
     emergencyContactName?: string;
@@ -40,17 +40,24 @@ export async function addClinicVisit(
   const querySnapshot = await getDocs(q);
 
   let studentDocId: string;
+  let finalStudentData: any;
 
   if (querySnapshot.empty) {
+    // If they claimed to be returning but weren't found, throw an error
+    if (visitData.isReturning) {
+      throw new Error("Student ID not found. Please register as a new patient by toggling off 'Returning Patient'.");
+    }
+
+    // New patient registration
     const newStudentRef = doc(collection(db, 'students'));
     studentDocId = newStudentRef.id;
 
     const newStudent: Student = {
       studentId: visitData.studentId,
-      name: visitData.name,
-      program: visitData.program,
-      yearLevel: visitData.yearLevel,
-      gender: visitData.gender,
+      name: visitData.name || 'Unknown Patient',
+      program: visitData.program || 'BSIT',
+      yearLevel: visitData.yearLevel || '1st Year',
+      gender: visitData.gender || 'Male',
       address: visitData.address || '',
       contactNumber: visitData.contactNumber || '',
       emergencyContactName: visitData.emergencyContactName || '',
@@ -58,20 +65,29 @@ export async function addClinicVisit(
       lastReason: visitData.reason,
     };
     await setDoc(newStudentRef, newStudent);
+    finalStudentData = newStudent;
   } else {
+    // Found existing student
     const studentDoc = querySnapshot.docs[0];
     studentDocId = studentDoc.id;
-    await updateDoc(studentDoc.ref, {
-      name: visitData.name,
-      program: visitData.program,
-      yearLevel: visitData.yearLevel,
-      gender: visitData.gender,
-      lastReason: visitData.reason,
-      address: visitData.address || '',
-      contactNumber: visitData.contactNumber || '',
-      emergencyContactName: visitData.emergencyContactName || '',
-      emergencyContactNumber: visitData.emergencyContactNumber || '',
-    });
+    finalStudentData = studentDoc.data();
+
+    // If they aren't marked as returning, it means they filled the full form; update their records.
+    if (!visitData.isReturning) {
+      const updates: any = {
+        name: visitData.name || finalStudentData.name,
+        program: visitData.program || finalStudentData.program,
+        yearLevel: visitData.yearLevel || finalStudentData.yearLevel,
+        gender: visitData.gender || finalStudentData.gender,
+        lastReason: visitData.reason,
+        address: visitData.address || finalStudentData.address,
+        contactNumber: visitData.contactNumber || finalStudentData.contactNumber,
+        emergencyContactName: visitData.emergencyContactName || finalStudentData.emergencyContactName,
+        emergencyContactNumber: visitData.emergencyContactNumber || finalStudentData.emergencyContactNumber,
+      };
+      await updateDoc(studentDoc.ref, updates);
+      finalStudentData = { ...finalStudentData, ...updates };
+    }
   }
 
   const today = format(new Date(), 'yyyy-MM-dd');
@@ -89,10 +105,10 @@ export async function addClinicVisit(
   const newVisit: Omit<ClinicVisit, 'id'> = {
     studentDocId: studentDocId,
     studentId: visitData.studentId,
-    studentName: visitData.name,
-    program: visitData.program,
-    yearLevel: visitData.yearLevel,
-    gender: visitData.gender,
+    studentName: finalStudentData.name,
+    program: finalStudentData.program,
+    yearLevel: finalStudentData.yearLevel,
+    gender: finalStudentData.gender,
     date: today,
     reason: visitData.reason,
     remarks: visitData.remarks || '',
